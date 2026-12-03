@@ -1,15 +1,3 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                                              #
-#    classes.py                                                                #
-#                                                                              #
-#    By: vcoevert <vcoevert@student.codam.nl>                                  #
-#                                                                              #
-#    Created: 2026/12/01 00:39:48 by vcoevert                           404    #
-#    Updated: 2026/12/01 16:53:16 by vcoevert            asciiart not found    #
-#                                                                              #
-# **************************************************************************** #
-
 from enum import Enum, IntEnum
 from pydantic import BaseModel, Field
 
@@ -42,14 +30,11 @@ class ColorOption(IntEnum):
     BRIGHTCYAN = 96
     BRIGHTWHITE = 97
 
-class Position(BaseModel):
-    x:int
-    y:int
-
 class Hub(BaseModel):
     hub_type: HubOption = HubOption.HUB
     name: str
-    position: Position
+    x: int
+    y: int
     zone: ZoneOption = ZoneOption.NORMAL
     color: ColorOption = ColorOption.WHITE
     max_drones: int = Field(ge=1, default=1)
@@ -58,3 +43,6 @@ class Connection(BaseModel):
     hub: str
     other_hub: str
     max_link_capacity: int = Field(ge=1, default=1)
+
+class FlyInException(Exception):
+    pass
