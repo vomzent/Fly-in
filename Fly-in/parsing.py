@@ -46,6 +46,8 @@ class Configuration:
             raise ConfigurationError("First line must be the drone count")
         except FlyInException:
             raise ConfigurationError("Value must be greater than zero")
+:quit
+    def _create_hub()
 
     def update_configuration_from_file(self, file: str) -> None:
         self._valid_config = False
@@ -59,4 +61,12 @@ class Configuration:
         if len(config_lines) == 0:
             raise ConfigurationError("Configuration file is empty")
         self._nb_drones = self._get_number_of_drones(config_lines[0])
-        print(self._nb_drones)
+        for line in config_lines[1:]:
+            obj_type = line.split()[0]
+            match obj_type:
+                case "hub:" | "start_hub:" | "end_hub:":
+                    print("hub")
+                case "connection:":
+                    print("connection")
+                case _:
+                    raise ConfigurationError(f"Unknown parameter {obj_type}")
