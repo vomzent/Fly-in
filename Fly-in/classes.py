@@ -14,22 +14,22 @@ class ZoneOption(Enum):
 
 
 class ColorOption(StrEnum):
-    BLACK = "black"
+    DARKRED = "darkred"
+    MAROON = "maroon"
+    CRIMSON = "crimson"
     RED = "red"
-    GREEN = "green"
+    ORANGE = "orange"
+    BROWN = "brown"
+    GOLD = "gold"
     YELLOW = "yellow"
+    GREEN = "green"
     BLUE = "blue"
-    MAGENTA = "magenta"
     CYAN = "cyan"
+    VIOLET = "violet"
+    PURPLE = "purple"
     WHITE = "white"
-    BRIGHTBLACK = "brightblack"
-    BRIGHTRED = "brightred"
-    BRIGHTGREEN = "brightgreen"
-    BRIGHTYELLOW = "brightyellow"
-    BRIGHTBLUE = "brightblue"
-    BRIGHTMAGENTA = "brightmagenta"
-    BRIGHTCYAN = "brightcyan"
-    BRIGHTWHITE = "brightwhite"
+    GRAY = "gray"
+    BLACK = "black"
 
 class Hub(BaseModel):
     hub_type: HubOption = HubOption.HUB
@@ -38,23 +38,23 @@ class Hub(BaseModel):
     y: int
     zone: ZoneOption = ZoneOption.NORMAL
     color: ColorOption = ColorOption.WHITE
-    terminal_color: dict[str, int] = {
-        "black": 30,
-        "red": 31,
-        "green": 32,
-        "yellow": 33,
-        "blue": 34,
-        "magenta": 35,
-        "cyan": 36,
-        "white": 37,
-        "brightblack": 90,
-        "brightred": 91,
-        "brightgreen": 92,
-        "brightyellow": 93,
-        "brightblue": 94,
-        "brightmagenta": 95,
-        "brightcyan": 96,
-        "brightwhite": 97
+    terminal_color: dict[str, str] = {
+            "darkred": "\033[38;2;50;0;0m",
+            "maroon": "\033[38;2;85;0;0m",
+            "crimson": "\033[38;2;220;20;60m",
+            "red": "\033[38;2;255;0;0m",
+            "orange": "\033[38;2;255;127;0m",
+            "brown": "\033[38;2;210;105;30m",
+            "gold": "\033[38;2;225;193;110m",
+            "yellow": "\033[38;2;255;255;120m",
+            "green": "\033[38;2;0;255;143m",
+            "blue": "\033[38;2;90;156;255m",
+            "cyan": "\033[38;2;0;230;255m",
+            "violet": "\033[38;2;127;0;255m",
+            "purple": "\033[38;2;128;0;128m",
+            "white": "\033[38;2;255;255;255m",
+            "gray": "\033[38;2;90;90;90m",
+            "black": "\033[38;2;0;0;0m"
     }
     max_drones: int = Field(ge=1, default=1)
 
