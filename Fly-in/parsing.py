@@ -1,5 +1,6 @@
 from .classes import Hub, Connection, ColorOption, HubOption
 from .classes import ZoneOption, FlyInException
+from pydantic import ValidationError
 
 
 class ConfigurationError(FlyInException):
@@ -46,26 +47,55 @@ class Configuration:
             raise ConfigurationError("First line must be the drone count")
         except FlyInException:
             raise ConfigurationError("Value must be greater than zero")
-:quit
-    def _create_hub()
+
+    def _create_hub_from_configline(self, line: str) -> Hub:
+        parameters = line.split()
+        metadata_start = 0
+        while metadata_start < len(parameters):
+            if parameters[metadata_start][0] == '[':
+                break
+            metadata_start += 1
+        metadata = parameters[metadata_start:]
+        parameters = parameters[:metadata_start]
+    
+        if len(parameters) != 4:
+            raise ConfigurationError("Hub definition is invalid\nExpected "
+                                     f"{parameters[0]} <name> <x> <y>\n"
+                                     f"Recieved {" ".join(parameters)}")
+        config_dict = {
+            "hub_type": parameters[0].rstrip(":"),
+            "name": parameters[1],
+            "x": parameters[2],
+            "y": parameters[3]
+        }
+
+        try:
+            return Hub(**config_dict)
+        except ValidationError as e:
+            msg = f"Hub definition is invalid on line: {" ".join(parameters)}"
+            msg += "\nRecieved the following ValidationErrors:\n"
+            for err in e.errors():
+                msg += f"On argument {err['loc']}: {err['msg']}\n"
+            raise ConfigurationError(msg)
 
     def update_configuration_from_file(self, file: str) -> None:
         self._valid_config = False
         drones: int
-        raw_config: str
         with open(file) as f:
             raw_config = f.read()
         cleaned_config = self._remove_comments_from_config_file(raw_config)
-        config_lines = [line for line in cleaned_config.split("\n")
-                        if len(line.rstrip("\n")) > 0]
+        config_lines = [line.rstrip() for line in cleaned_config.split("\n")
+                        if len(line.rstrip()) > 0]
         if len(config_lines) == 0:
             raise ConfigurationError("Configuration file is empty")
         self._nb_drones = self._get_number_of_drones(config_lines[0])
+        self._hubs = []
         for line in config_lines[1:]:
             obj_type = line.split()[0]
             match obj_type:
                 case "hub:" | "start_hub:" | "end_hub:":
-                    print("hub")
+                    self._hubs.append(self._create_hub_from_configline(line))
+                    print(f"{self._hubs[-1].name}")
                 case "connection:":
                     print("connection")
                 case _:

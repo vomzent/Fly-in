@@ -2,15 +2,15 @@ from enum import Enum, IntEnum
 from pydantic import BaseModel, Field
 
 class HubOption(Enum):
-    START_HUB = 1
-    END_HUB = 2
-    HUB = 3
+    START_HUB = "start_hub"
+    END_HUB = "end_hub"
+    HUB = "hub"
 
 class ZoneOption(Enum):
-    NORMAL = 1
-    BLOCKED = 2
-    RESTRICTED = 3
-    PRIORITY = 4
+    NORMAL = "normal"
+    BLOCKED = "blocked"
+    RESTRICTED = "restricted"
+    PRIORITY = "priority"
 
 class ColorOption(IntEnum):
     BLACK = 30
