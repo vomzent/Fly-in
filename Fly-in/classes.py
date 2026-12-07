@@ -1,4 +1,4 @@
-from enum import Enum, IntEnum
+from enum import Enum, StrEnum
 from pydantic import BaseModel, Field
 
 class HubOption(Enum):
@@ -12,23 +12,24 @@ class ZoneOption(Enum):
     RESTRICTED = "restricted"
     PRIORITY = "priority"
 
-class ColorOption(IntEnum):
-    BLACK = 30
-    RED = 31
-    GREEN = 32
-    YELLOW = 33
-    BLUE = 34
-    MAGENTA = 35
-    CYAN = 36
-    WHITE = 37
-    BRIGHTBLACK = 90
-    BRIGHTRED = 91
-    BRIGHTGREEN = 92
-    BRIGHTYELLOW = 93
-    BRIGHTBLUE = 94
-    BRIGHTMAGENTA = 95
-    BRIGHTCYAN = 96
-    BRIGHTWHITE = 97
+
+class ColorOption(StrEnum):
+    BLACK = "black"
+    RED = "red"
+    GREEN = "green"
+    YELLOW = "yellow"
+    BLUE = "blue"
+    MAGENTA = "magenta"
+    CYAN = "cyan"
+    WHITE = "white"
+    BRIGHTBLACK = "brightblack"
+    BRIGHTRED = "brightred"
+    BRIGHTGREEN = "brightgreen"
+    BRIGHTYELLOW = "brightyellow"
+    BRIGHTBLUE = "brightblue"
+    BRIGHTMAGENTA = "brightmagenta"
+    BRIGHTCYAN = "brightcyan"
+    BRIGHTWHITE = "brightwhite"
 
 class Hub(BaseModel):
     hub_type: HubOption = HubOption.HUB
@@ -37,6 +38,24 @@ class Hub(BaseModel):
     y: int
     zone: ZoneOption = ZoneOption.NORMAL
     color: ColorOption = ColorOption.WHITE
+    terminal_color: dict[str, int] = {
+        "black": 30,
+        "red": 31,
+        "green": 32,
+        "yellow": 33,
+        "blue": 34,
+        "magenta": 35,
+        "cyan": 36,
+        "white": 37,
+        "brightblack": 90,
+        "brightred": 91,
+        "brightgreen": 92,
+        "brightyellow": 93,
+        "brightblue": 94,
+        "brightmagenta": 95,
+        "brightcyan": 96,
+        "brightwhite": 97
+    }
     max_drones: int = Field(ge=1, default=1)
 
 class Connection(BaseModel):

@@ -44,35 +44,61 @@ class Configuration:
                 raise FlyInException
             return drone_int
         except (ValueError, KeyError):
-            raise ConfigurationError("First line must be the drone count")
+            raise ConfigurationError("First line must be the drone count\n"
+                                     "Expected: nb_drones: <number>\nRecieved"
+                                     f": {line}")
         except FlyInException:
-            raise ConfigurationError("Value must be greater than zero")
+            raise ConfigurationError("Drone count must be greater than zero\n"
+                                     f"Recieved: {line}")
+
+    def _parse_hub_metadata(self, metadata: list[str]
+                            ) -> dict[str, str] | None:
+        if not len(metadata):
+            print("None")
+            return None
+        if metadata[0][0] != '[' or metadata[-1][-1] != ']':
+            raise ConfigurationError("Metadata must be enclosed in brackets")
+        metadata[0] = metadata[0][1:]
+        metadata[-1] = metadata[-1][:-1]
+        ret = {}
+        for data in [meta for meta in metadata if len(meta)]:
+            try:
+                key, value = data.split('=')
+                if key not in ['zone', 'color', 'max_drones']:
+                    raise ConfigurationError(f"Invalid option: {key}")
+                if key in ret.keys():
+                    raise ConfigurationError("Duplicate key in metadata: "
+                                             f"{key}")
+                ret[key] = value
+            except ValueError:
+                raise ConfigurationError("Metadata must be: key=<value>\n"
+                                         f"Recieved: {data}")
+        return ret
 
     def _create_hub_from_configline(self, line: str) -> Hub:
         parameters = line.split()
-        metadata_start = 0
-        while metadata_start < len(parameters):
-            if parameters[metadata_start][0] == '[':
-                break
-            metadata_start += 1
-        metadata = parameters[metadata_start:]
-        parameters = parameters[:metadata_start]
-    
-        if len(parameters) != 4:
+        if len(parameters) < 4:
             raise ConfigurationError("Hub definition is invalid\nExpected "
-                                     f"{parameters[0]} <name> <x> <y>\n"
+                                     f"{parameters[0]} <name> <x> <y> "
+                                     "[metadata]\n"
                                      f"Recieved {" ".join(parameters)}")
+        metadata = parameters[4:]
         config_dict = {
             "hub_type": parameters[0].rstrip(":"),
             "name": parameters[1],
             "x": parameters[2],
             "y": parameters[3]
         }
-
+        try:
+            metadata_dict = self._parse_hub_metadata(metadata)
+        except ConfigurationError as e:
+            raise ConfigurationError(f"{e}\nOn line: {line}")
+        if metadata_dict is not None:
+            config_dict = {**config_dict, **metadata_dict}
         try:
             return Hub(**config_dict)
         except ValidationError as e:
-            msg = f"Hub definition is invalid on line: {" ".join(parameters)}"
+            msg = f"Hub definition is invalid on line: {line}"
             msg += "\nRecieved the following ValidationErrors:\n"
             for err in e.errors():
                 msg += f"On argument {err['loc']}: {err['msg']}\n"
