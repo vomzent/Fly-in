@@ -75,6 +75,13 @@ class Configuration:
                                          f"Recieved: {data}")
         return ret
 
+    def _hub_definition_prevalidation(self, parameters: list[str]) -> None:
+        if parameters[1].find('-') != -1:
+            raise ConfigurationError("Hub name cannot contain dash")
+        if parameters[1] in [hub.name for hub in self._hubs]:
+            raise ConfigurationError("Multiple hubs with name "
+                                     f"{parameters[1]}")
+
     def _create_hub_from_configline(self, line: str) -> Hub:
         parameters = line.split()
         if len(parameters) < 4:
@@ -83,6 +90,11 @@ class Configuration:
                                      "[metadata]\n"
                                      f"Recieved {" ".join(parameters)}")
         metadata = parameters[4:]
+        try:
+            self._hub_definition_prevalidation(parameters)
+        except ConfigurationError as e:
+            raise ConfigurationError("Hub definition is invalid on line: "
+                                     f"{line}\n{e}")
         config_dict = {
             "hub_type": parameters[0].rstrip(":"),
             "name": parameters[1],

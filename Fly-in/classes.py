@@ -31,14 +31,9 @@ class ColorOption(StrEnum):
     GRAY = "gray"
     BLACK = "black"
 
-class Hub(BaseModel):
-    hub_type: HubOption = HubOption.HUB
-    name: str
-    x: int
-    y: int
-    zone: ZoneOption = ZoneOption.NORMAL
-    color: ColorOption = ColorOption.WHITE
-    terminal_color: dict[str, str] = {
+    @staticmethod
+    def color_to_ansi(color: str) -> str:
+        ansi_dict = {
             "darkred": "\033[38;2;50;0;0m",
             "maroon": "\033[38;2;85;0;0m",
             "crimson": "\033[38;2;220;20;60m",
@@ -55,7 +50,16 @@ class Hub(BaseModel):
             "white": "\033[38;2;255;255;255m",
             "gray": "\033[38;2;90;90;90m",
             "black": "\033[38;2;0;0;0m"
-    }
+        }
+        return ansi_dict[color]
+
+class Hub(BaseModel):
+    hub_type: HubOption = HubOption.HUB
+    name: str
+    x: int
+    y: int
+    zone: ZoneOption = ZoneOption.NORMAL
+    color: ColorOption = ColorOption.WHITE 
     max_drones: int = Field(ge=1, default=1)
 
 class Connection(BaseModel):
