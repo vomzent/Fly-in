@@ -50,11 +50,11 @@ class Configuration:
         except FlyInException:
             raise ConfigurationError("Drone count must be greater than zero\n"
                                      f"Recieved: {line}")
-
-    def _parse_hub_metadata(self, metadata: list[str]
+    
+    @staticmethod
+    def _parse_hub_metadata(metadata: list[str]
                             ) -> dict[str, str] | None:
         if not len(metadata):
-            print("None")
             return None
         if metadata[0][0] != '[' or metadata[-1][-1] != ']':
             raise ConfigurationError("Metadata must be enclosed in brackets")
@@ -84,11 +84,15 @@ class Configuration:
 
     def _create_hub_from_configline(self, line: str) -> Hub:
         parameters = line.split()
+        hub_type = parameters[0].rstrip(":")
+        if (hub_type != "hub" and hub_type in [hub.hub_type.value 
+                                               for hub in self._hubs]):
+            raise ConfigurationError(f"Multiple {hub_type.rstrip("_hub")} "
+                                     f"hubs\nOn line: {line}")
         if len(parameters) < 4:
             raise ConfigurationError("Hub definition is invalid\nExpected "
                                      f"{parameters[0]} <name> <x> <y> "
-                                     "[metadata]\n"
-                                     f"Recieved {" ".join(parameters)}")
+                                     f"[metadata]\nRecieved {line}")
         metadata = parameters[4:]
         try:
             self._hub_definition_prevalidation(parameters)
@@ -96,7 +100,7 @@ class Configuration:
             raise ConfigurationError("Hub definition is invalid on line: "
                                      f"{line}\n{e}")
         config_dict = {
-            "hub_type": parameters[0].rstrip(":"),
+            "hub_type": hub_type,
             "name": parameters[1],
             "x": parameters[2],
             "y": parameters[3]
@@ -111,10 +115,89 @@ class Configuration:
             return Hub(**config_dict)
         except ValidationError as e:
             msg = f"Hub definition is invalid on line: {line}"
-            msg += "\nRecieved the following ValidationErrors:\n"
+            msg += "\nRecieved the following ValidationErrors:"
             for err in e.errors():
-                msg += f"On argument {err['loc']}: {err['msg']}\n"
+                msg += f"\nOn argument {err['loc']}: {err['msg']}"
             raise ConfigurationError(msg)
+
+    
+    @staticmethod
+    def _parse_connection_metadata(metadata: list[str]
+                                   ) -> dict[str, str] | None:
+        if not len(metadata):
+            return None
+        if metadata[0][0] != '[' or metadata[-1][-1] != ']':
+            raise ConfigurationError("Metadata must be enclosed in brackets")
+        metadata[0] = metadata[0][1:]
+        metadata[-1] = metadata[-1][:-1]
+        ret = {}
+        for data in [meta for meta in metadata if len(meta)]:
+            try:
+                key, value = data.split('=')
+                if key != 'max_link_capacity':
+                    raise ConfigurationError(f"Invalid option: {key}")
+                if key in ret.keys():
+                    raise ConfigurationError("Duplicate key in metadata: "
+                                             f"{key}")
+                ret[key] = value
+            except ValueError:
+                raise ConfigurationError("Metadata must be: key=<value>\n"
+                                         f"Recieved: {data}")
+        return ret
+
+    def _create_connection_from_configline(self, line: str) -> None:
+        parameters = line.split()
+        if len(parameters) < 2:
+            raise ConfigurationError("Connection definition is invalid\n"
+                                     "Expected connection: <name1>-<name2> "
+                                     f"[metadata]\nRecieved {line}")
+        metadata = parameters[2:]
+        try:
+            name1, name2 = parameters[1].split("-")
+        except ValueError:
+            raise ConfigurationError("Connection definition is invalid\n"
+                                     "Expected <name1>-<name2>\nRecieved: "
+                                     f"{parameters[1]}")
+        if name1 == name2:
+            raise ConfigurationError("Connection definition is invalid\n"
+                                     f"Hub {name1} cannot connect to itself"
+                                     f"\nOn line: {line}")
+        connected = [name1, name2]
+        hubs = [hub for hub in self._hubs if hub.name in connected]
+        if len(hubs) != 2:
+            try:
+                connected.remove(hubs[0].name)
+            except IndexError:
+                pass
+            raise ConfigurationError(f"Hub name {connected[0]} not found in "
+                                     "defined hubs\nFor connection definition"
+                                     f"on line: {line}")
+        if hubs[0] in [con.other_hub for con in hubs[1].connections]:
+            raise ConfigurationError(f"Hub {hubs[0].name} is already "
+                                     f"connected to {hubs[1].name}")
+        config_dict1 = {
+            "other_hub": hubs[1]
+        }
+        config_dict2 = {
+            "other_hub": hubs[0]
+        }
+        try:
+            metadata_dict = self._parse_connection_metadata(metadata)
+        except ConfigurationError as e:
+            raise ConfigurationError(f"{e}\nOn line: {line}")
+        if metadata_dict is not None:
+            config_dict1 = {**config_dict1, **metadata_dict}
+            config_dict2 = {**config_dict2, **metadata_dict}
+        try:
+            hubs[0].connections.append(Connection(**config_dict1))
+            hubs[1].connections.append(Connection(**config_dict2))
+        except ValidationError as e:
+            msg = f"Hub definition is invalid on line: {line}"
+            msg += "\nRecieved the following ValidationErrors:"
+            for err in e.errors():
+                msg += f"\nOn argument {err['loc']}: {err['msg']}"
+            raise ConfigurationError(msg)
+
 
     def update_configuration_from_file(self, file: str) -> None:
         self._valid_config = False
@@ -135,6 +218,9 @@ class Configuration:
                     self._hubs.append(self._create_hub_from_configline(line))
                     print(f"{self._hubs[-1].name}")
                 case "connection:":
-                    print("connection")
+                    self._create_connection_from_configline(line)
                 case _:
-                    raise ConfigurationError(f"Unknown parameter {obj_type}")
+                    raise ConfigurationError(f"Unknown parameter {obj_type}"
+                                             f"\nOn line: {line}")
+        for hub in self._hubs:
+            print(f"{hub.name} has connections {[con.other_hub.name for con in hub.connections]}")

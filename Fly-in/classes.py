@@ -53,6 +53,10 @@ class ColorOption(StrEnum):
         }
         return ansi_dict[color]
 
+class Connection(BaseModel):
+    other_hub: "Hub"
+    max_link_capacity: int = Field(ge=1, default=1)
+
 class Hub(BaseModel):
     hub_type: HubOption = HubOption.HUB
     name: str
@@ -61,11 +65,7 @@ class Hub(BaseModel):
     zone: ZoneOption = ZoneOption.NORMAL
     color: ColorOption = ColorOption.WHITE 
     max_drones: int = Field(ge=1, default=1)
-
-class Connection(BaseModel):
-    hub: str
-    other_hub: str
-    max_link_capacity: int = Field(ge=1, default=1)
+    connections: list[Connection] = []
 
 class FlyInException(Exception):
     pass
