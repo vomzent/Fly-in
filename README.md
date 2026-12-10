@@ -15,3 +15,12 @@ https://www.geeksforgeeks.org/python/python-property-decorator-property/
 https://www.slingacademy.com/article/how-to-use-enums-with-pydantic/
 https://numpy.org/doc/stable/reference/generated/numpy.argmax.html
 https://github.com/Ilaivdv/codam-fly-in/blob/main/src/render/render_term.py
+https://www.pygame.org/docs/
+https://www.pygame.org/docs/tut/PygameIntro.html
+https://www.pygame.org/docs/tut/ChimpLineByLine.html
+https://www.pygame.org/docs/ref/sprite.html
+https://www.pygame.org/docs/ref/surface.html
+https://www.pygame.org/docs/ref/display.html
+https://www.pygame.org/docs/ref/image.html
+https://www.pygame.org/docs/ref/rect.html
+https://pyga.me/docs/tutorials/en/move-it.html

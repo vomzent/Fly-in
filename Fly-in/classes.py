@@ -60,8 +60,7 @@ class Connection(BaseModel):
 class Hub(BaseModel):
     hub_type: HubOption = HubOption.HUB
     name: str
-    x: int
-    y: int
+    pos: tuple[int, int]
     zone: ZoneOption = ZoneOption.NORMAL
     color: ColorOption = ColorOption.WHITE 
     max_drones: int = Field(ge=1, default=1)

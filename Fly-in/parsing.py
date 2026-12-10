@@ -12,7 +12,6 @@ class Configuration:
         self._valid_config = False
         self._nb_drones: int
         self._hubs: list[Hub]
-        self._connections: list[Connection]
     
     @property
     def nb_drones(self):
@@ -20,6 +19,13 @@ class Configuration:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
         return self._nb_drones
+
+    @property
+    def hubs(self):
+        if not self._valid_config:
+            raise ConfigurationError("Configuration Object has no valid "
+                                     "configuration yet")
+        return self._hubs
 
     @staticmethod
     def _remove_comments_from_config_file(raw_config: str) -> str:
@@ -81,6 +87,15 @@ class Configuration:
         if parameters[1] in [hub.name for hub in self._hubs]:
             raise ConfigurationError("Multiple hubs with name "
                                      f"{parameters[1]}")
+        try:
+            x = int(parameters[2])
+            y = int(parameters[3])
+        except ValueError:
+            x = parameters[2]
+            y = parameters[3]
+        if (x, y) in [hub.pos for hub in self._hubs]:
+            raise ConfigurationError("There is already a hub on location"
+                                     f"{(x, y)}")
 
     def _create_hub_from_configline(self, line: str) -> Hub:
         parameters = line.split()
@@ -102,8 +117,7 @@ class Configuration:
         config_dict = {
             "hub_type": hub_type,
             "name": parameters[1],
-            "x": parameters[2],
-            "y": parameters[3]
+            "pos": (parameters[2], parameters[3])
         }
         try:
             metadata_dict = self._parse_hub_metadata(metadata)
@@ -222,5 +236,4 @@ class Configuration:
                 case _:
                     raise ConfigurationError(f"Unknown parameter {obj_type}"
                                              f"\nOn line: {line}")
-        for hub in self._hubs:
-            print(f"{hub.name} has connections {[con.other_hub.name for con in hub.connections]}")
+        self._valid_config = True
