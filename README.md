@@ -24,3 +24,6 @@ https://www.pygame.org/docs/ref/display.html
 https://www.pygame.org/docs/ref/image.html
 https://www.pygame.org/docs/ref/rect.html
 https://pyga.me/docs/tutorials/en/move-it.html
+https://stackoverflow.com/questions/2214575/passing-arguments-to-make-run
+https://www.geeksforgeeks.org/python/heap-queue-or-heapq-in-python/
+https://www.geeksforgeeks.org/python/heapq-with-custom-predicate-in-python/

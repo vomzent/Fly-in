@@ -1,9 +1,24 @@
-from .classes import ColorOption
+from .classes import ColorOption, HubOption
 from .parsing import Configuration, ConfigurationError
 from .visualization import Visualizer
+from .drone import Drone
 import sys
 
+class FlyIn:
+    def __init__(self, config: Configuration) -> None:
+        self._nb_drones = config.nb_drones
+        self._drones = []
+        self._hubs = config.hubs
+        self._start_hub = [hub for hub in self._hubs 
+                           if hub.hub_type == HubOption.START_HUB][0]
+        self._end_hub = [hub for hub in self._hubs 
+                         if hub.hub_type == HubOption.END_HUB][0]
 
+    def start(self) -> None:
+        for i in range(1, self._nb_drones + 1):
+            self._drones.append(Drone(i, self._start_hub, self._end_hub))
+        self._drones[0].find_shortest_path(self._hubs)
+        
 if __name__ == "__main__":
     config = Configuration()
     try:
@@ -15,5 +30,7 @@ if __name__ == "__main__":
         print(f"{ColorOption.color_to_ansi("red")}Usage: uv run python -m "
               f"Fly-in <file>", file=sys.stderr)
         sys.exit()
+    fi = FlyIn(config)
+    fi.start()
     visual = Visualizer(config=config)
     visual.start_visualization()
