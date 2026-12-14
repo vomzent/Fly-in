@@ -30,9 +30,9 @@ class ColorOption(StrEnum):
     WHITE = "white"
     GRAY = "gray"
     BLACK = "black"
+    RAINBOW = "rainbow"
 
-    @staticmethod
-    def color_to_ansi(color: str) -> str:
+    def color_to_ansi(self, color: str | None = None) -> str:
         ansi_dict = {
             "darkred": "\033[38;2;50;0;0m",
             "maroon": "\033[38;2;85;0;0m",
@@ -51,7 +51,9 @@ class ColorOption(StrEnum):
             "gray": "\033[38;2;90;90;90m",
             "black": "\033[38;2;0;0;0m"
         }
-        return ansi_dict[color]
+        if color is not None:
+            return ansi_dict[color]
+        return ansi_dict[self]
 
 class Connection(BaseModel):
     other_hub: "Hub"

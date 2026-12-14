@@ -1,10 +1,11 @@
 PROJECT=Fly-in
 PY=python3
+MAP=maps/easy/01_linear_path.txt
 
 install:
 	uv sync
 run:
-	uv run $(PY) -m $(PROJECT)
+	uv run $(PY) -m $(PROJECT) $(MAP)
 debug:
 	uv run $(PY) -m pdb -m $(PROJECT)
 clean:

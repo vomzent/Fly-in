@@ -42,7 +42,12 @@ class BaseObject:
             raise FlyInException("The child is already yours")
 
     def process(self) -> None:
-        pass
+        for child in self.children:
+            child.process()
+    
+    def draw(self, screen: pg.Surface) -> None:
+        for child in self.children:
+            child.draw(screen)
 
 class ImageObject(BaseObject):
     def __init__(self, image: str, scale: float = 1,
@@ -65,7 +70,13 @@ class ImageObject(BaseObject):
             image.set_colorkey(colorkey, pg.RLEACCEL)
         return image
 
-    def draw(self) -> tuple[pg.Surface, pg.Rect]:
+    # def draw(self) -> tuple[pg.Surface, pg.Rect]:
+    #     image_rect = self.image.get_rect()
+    #     image_rect.center = self.global_position
+    #     return (self.image, image_rect)
+
+    def draw(self, screen: pg.Surface) -> None:
         image_rect = self.image.get_rect()
         image_rect.center = self.global_position
-        return (self.image, image_rect)
+        screen.blit(self.image, image_rect)
+        super().draw(screen)
