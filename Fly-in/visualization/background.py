@@ -22,7 +22,12 @@ class Background:
         scale = x_scale if x_scale > y_scale else y_scale
         print(f"{x_scale}, {y_scale}")
         for hub in self._config.hubs:
-            screen_x = (self.resolution[0] / 2) + (hub.pos[0] * 500 / scale)
-            screen_y = (self.resolution[1] / 2) + (hub.pos[1] * 500 / scale)
-            pygame.draw.circle(surface, hub.color, (screen_x, screen_y), 50 / scale)
+            screen_x = self.resolution[0] / 2
+            screen_x += (hub.pos[0] - x_scale / 2) * (self.resolution[0] *
+                                                       0.9 / scale)
+            screen_y = self.resolution[1] / 2
+            screen_y += (hub.pos[1] - y_scale / 2) * (self.resolution[1] * 
+                                                       0.9 / scale)
+            pygame.draw.circle(surface, hub.color, (screen_x, screen_y), 300 /
+                               scale * 0.5)
         return surface
