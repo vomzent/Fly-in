@@ -73,5 +73,20 @@ class Hub(BaseModel):
     distance: float = math.inf
     visited: bool = False
 
+    def __lt__(self, other: "Hub | int | float") -> bool:
+        if isinstance(other, Hub):
+            return self.distance < other.distance
+        else:
+            return self.distance < other
+
+    def __gt__(self, other: "Hub | int | float") -> bool:
+        if isinstance(other, Hub):
+            return self.distance < other.distance
+        else:
+            return self.distance < other
+
+    def __add__(self, other: int | float) -> int | float:
+        return self.distance + other
+
 class FlyInException(Exception):
     pass
