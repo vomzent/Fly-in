@@ -230,7 +230,6 @@ class Configuration:
             match obj_type:
                 case "hub:" | "start_hub:" | "end_hub:":
                     self._hubs.append(self._create_hub_from_configline(line))
-                    print(f"{self._hubs[-1].name}")
                 case "connection:":
                     self._create_connection_from_configline(line)
                 case _:

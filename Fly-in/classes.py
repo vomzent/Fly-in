@@ -61,6 +61,14 @@ class Connection(BaseModel):
     max_link_capacity: int = Field(ge=1, default=1)
     drone_allocation: dict[int, int] = {}
 
+    def isfull(self, turn: int) -> bool:
+        capacity = 0
+        try:
+            capacity = self.drone_allocation[turn]
+        except KeyError:
+            pass
+        return capacity == self.max_link_capacity
+
 class Hub(BaseModel):
     hub_type: HubOption = HubOption.HUB
     name: str
@@ -87,6 +95,16 @@ class Hub(BaseModel):
 
     def __add__(self, other: int | float) -> int | float:
         return self.distance + other
+
+    def isfull(self, turn: int) -> bool:
+        capacity = 0
+        try:
+            capacity = self.drone_allocation[turn]
+        except KeyError:
+            pass
+        if self.hub_type == HubOption.END_HUB:
+            capacity = 0
+        return capacity == self.max_drones
 
 class FlyInException(Exception):
     pass

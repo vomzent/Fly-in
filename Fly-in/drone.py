@@ -10,37 +10,62 @@ class Drone:
         self.start_hub = start_hub
         self.end_hub = end_hub
 
-    def find_shortest_path(self, hubs: list[Hub]) -> list[list[Hub]]:
+    def find_shortest_path(self, hubs: list[Hub]) -> list[tuple[int, str]]:
         for hub in hubs:
             hub.visited = False
             hub.distance = math.inf
         self.start_hub.distance = 0
-        heap = [(self.start_hub, [self.start_hub])]
+        heap = [(self.start_hub, [])]
         posible_paths = []
         while len(heap):
-            current_hub, path = heapq.heappop(heap)
-            if current_hub.visited:
+            this_hub, path = heapq.heappop(heap)
+            if this_hub.visited:
                 continue
-            current_hub.visited = True;
-            for connection in [con for con in current_hub.connections if
+            this_hub.visited = True;
+            for connection in [con for con in this_hub.connections if
                                not con.other_hub.visited]:
                 cost = 1
                 if connection.other_hub.zone == ZoneOption.RESTRICTED:
                     cost += 1
-                if connection.other_hub.distance > current_hub.distance + cost:
-                    connection.other_hub.distance = current_hub.distance + cost
+                while (connection.isfull(this_hub.distance + cost) or
+                       connection.other_hub.isfull(this_hub.distance + cost)):
+                       cost += 1
+                if connection.other_hub.distance > this_hub.distance + cost:
+                    connection.other_hub.distance = this_hub.distance + cost
                 if connection.other_hub.hub_type == HubOption.END_HUB:
-                    new_path = path.copy()
-                    new_path.append(connection.other_hub)
-                    posible_paths.append((new_path, current_hub + cost))
-                if current_hub + cost <= self.end_hub.distance:
+                    new_path = [hub.name for hub in path]
+                    new_path.append(connection.other_hub.name)
+                    posible_paths.append((new_path))
+                if this_hub + cost < self.end_hub.distance:
                     new_path = path.copy()
                     new_path.append(connection.other_hub)
                     heapq.heappush(heap, (connection.other_hub, new_path))
         if self.end_hub.distance == math.inf:
             raise FlyInException("Unable to find the end hub")
-        print([(hub.distance, hub.name) for hub in hubs])
-        for path, distance in posible_paths:
-            print([hub.name for hub in path])
-            print(distance)
-        return posible_paths
+        # print([(hub.distance, hub.name) for hub in hubs])
+        path = [hub for hub in hubs if hub.name in posible_paths[-1]]
+        # print(posible_paths[-1])
+        # print([hub.name for hub in path])
+        taken_path = []
+        turn = 0
+        previous_hub = self.start_hub
+        for hub in path:
+            while turn < hub.distance:
+                try:
+                    previous_hub.drone_allocation[turn] += 1
+                except KeyError:
+                    previous_hub.drone_allocation[turn] = 1
+                turn += 1
+            # print(previous_hub.connections)
+            con = [con for con in previous_hub.connections 
+                   if con.other_hub.name == hub.name][0]
+            try:
+                con.drone_allocation[turn] += 1
+            except KeyError:
+                con.drone_allocation[turn] = 1
+            previous_hub = hub
+            taken_path.append((hub.distance,
+                               f"{self.name}-" +
+                               f"{hub.color.color_to_ansi()}{hub.name}" +
+                               "\033[0m"))
+        return taken_path

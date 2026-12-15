@@ -15,9 +15,16 @@ class FlyIn:
                          if hub.hub_type == HubOption.END_HUB][0]
 
     def start(self) -> None:
+        all_moves = []
         for i in range(1, self._nb_drones + 1):
             self._drones.append(Drone(i, self._start_hub, self._end_hub))
-        self._drones[0].find_shortest_path(self._hubs)
+            all_moves += self._drones[i - 1].find_shortest_path(self._hubs)
+        turn = 1
+        while len(all_moves):
+            movements = [move[1] for move in all_moves if move[0] == turn]
+            print(" ".join(movements))
+            all_moves = [move for move in all_moves if move[0] != turn]
+            turn += 1
         
 if __name__ == "__main__":
     config = Configuration()

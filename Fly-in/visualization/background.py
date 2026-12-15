@@ -25,7 +25,6 @@ class Background:
         radius = (250 / scale)
         bordered_window = (self._resolution[0] - 100 - radius * 2,
                            self._resolution[1] - 100 - radius * 2)
-        print(f"{x_scale}, {y_scale}")
         screen_pos = {}
         for hub in self._config.hubs:
             x_pos = self._resolution[0] / 2
