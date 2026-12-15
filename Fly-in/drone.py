@@ -33,8 +33,8 @@ class Drone:
                 if connection.other_hub.distance > this_hub.distance + cost:
                     connection.other_hub.distance = this_hub.distance + cost
                 if connection.other_hub.hub_type == HubOption.END_HUB:
-                    new_path = [hub.name for hub in path]
-                    new_path.append(connection.other_hub.name)
+                    new_path = path.copy()
+                    new_path.append(connection.other_hub)
                     posible_paths.append((new_path))
                 if this_hub + cost < self.end_hub.distance:
                     new_path = path.copy()
@@ -43,7 +43,8 @@ class Drone:
         if self.end_hub.distance == math.inf:
             raise FlyInException("Unable to find the end hub")
         # print([(hub.distance, hub.name) for hub in hubs])
-        path = [hub for hub in hubs if hub.name in posible_paths[-1]]
+        # print(posible_paths[-1])
+        path = posible_paths[-1]
         # print(posible_paths[-1])
         # print([hub.name for hub in path])
         taken_path = []
@@ -56,7 +57,9 @@ class Drone:
                 except KeyError:
                     previous_hub.drone_allocation[turn] = 1
                 turn += 1
+            # print(previous_hub.name)
             # print(previous_hub.connections)
+            # print(hub.name)
             con = [con for con in previous_hub.connections 
                    if con.other_hub.name == hub.name][0]
             try:
@@ -66,6 +69,5 @@ class Drone:
             previous_hub = hub
             taken_path.append((hub.distance,
                                f"{self.name}-" +
-                               f"{hub.color.color_to_ansi()}{hub.name}" +
-                               "\033[0m"))
+                               f"{hub.color.text_to_colored(hub.name)}"))
         return taken_path

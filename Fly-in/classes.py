@@ -32,6 +32,29 @@ class ColorOption(StrEnum):
     GRAY = "gray"
     BLACK = "black"
     RAINBOW = "rainbow"
+    LIME = "lime"
+    MAGENTA = "magenta"
+
+    def _make_rainbow(self, text: str) -> str:
+        ret = ""
+        i = 0
+        rainbow_list = ["\033[38;2;255;0;0m", "\033[38;2;255;127;0m",
+                        "\033[38;2;255;255;120m", "\033[38;2;0;255;143m",
+                        "\033[38;2;0;230;255m", "\033[38;2;90;156;255m",
+                        "\033[38;2;127;0;255m"]
+        for c in text:
+            ret += f"{rainbow_list[i]}{c}\033[0m"
+            i = (i + 1) % 7
+        return ret
+
+    def text_to_colored(self, text: str, color: str | None = None) -> str:
+        _color = self
+        if color is not None:
+            _color = color
+        if _color == "rainbow":
+            return self._make_rainbow(text)
+        else:
+            return f"{self.color_to_ansi(_color)}{text}\033[0m"
 
     def color_to_ansi(self, color: str | None = None) -> str:
         ansi_dict = {
@@ -50,7 +73,9 @@ class ColorOption(StrEnum):
             "purple": "\033[38;2;128;0;128m",
             "white": "\033[38;2;255;255;255m",
             "gray": "\033[38;2;90;90;90m",
-            "black": "\033[38;2;0;0;0m"
+            "black": "\033[38;2;0;0;0m",
+            "lime": "\033[38;2;137;243;54m",
+            "magenta": "\033[38;2;255;0;255m"
         }
         if color is not None:
             return ansi_dict[color]
