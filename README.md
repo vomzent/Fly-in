@@ -7,6 +7,7 @@ _This project has been created as part of the 42 curriculum by vcoevert_
 ## Sources
 My peers!!!! Including but not limited to:
 - ivan-der
+- maavan-d
 
 https://www.geeksforgeeks.org/python/python-list-slicing/
 https://www.w3schools.com/python/python_lists_comprehension.asp
@@ -27,3 +28,4 @@ https://pyga.me/docs/tutorials/en/move-it.html
 https://stackoverflow.com/questions/2214575/passing-arguments-to-make-run
 https://www.geeksforgeeks.org/python/heap-queue-or-heapq-in-python/
 https://www.geeksforgeeks.org/python/heapq-with-custom-predicate-in-python/
+https://pyga.me/docs/ref/draw.html

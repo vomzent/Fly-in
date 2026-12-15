@@ -10,6 +10,15 @@ class Background:
                                  "valid Configuration object")
         self._config = config
         self._resolution = resolution
+
+    # def _draw_rainbow(self, surface: pg.Surface, position: tuple[int, int],
+    #                   radius: int | float) -> None:
+    #     rainbow = ["red", "orange", "yellow", "green",
+    #                "cyan", "blue", "violet"]
+    #     _radius = radius
+    #     for i in range(1, len(rainbow) + 1):
+    #         pg.draw.circle(surface, rainbow[i - 1], position, _radius)
+    #         _radius = radius / len(rainbow) * (len(rainbow) - 1)
     
     def generate_background(self) -> pg.Surface:
         surface = pg.Surface(self._resolution)
@@ -39,5 +48,10 @@ class Background:
                 pg.draw.line(surface, "white", screen_pos[hub.name],
                              screen_pos[con.other_hub.name], 4)
         for hub in self._config.hubs:
-            pg.draw.circle(surface, hub.color, screen_pos[hub.name], radius)
+            if hub.color !="rainbow":
+                pg.draw.circle(surface, hub.color,
+                               screen_pos[hub.name], radius)
+            else:
+                # self._draw_rainbow(surface, screen_pos[hub.name], radius)
+                pg.draw.circle(surface, "white", screen_pos[hub.name], radius)
         return surface
