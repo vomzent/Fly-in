@@ -2,10 +2,12 @@ from enum import Enum, StrEnum
 from pydantic import BaseModel, Field
 import math
 
+
 class HubOption(Enum):
     START_HUB = "start_hub"
     END_HUB = "end_hub"
     HUB = "hub"
+
 
 class ZoneOption(Enum):
     NORMAL = "normal"
@@ -81,6 +83,7 @@ class ColorOption(StrEnum):
             return ansi_dict[color]
         return ansi_dict[self]
 
+
 class Connection(BaseModel):
     other_hub: "Hub"
     max_link_capacity: int = Field(ge=1, default=1)
@@ -94,12 +97,13 @@ class Connection(BaseModel):
             pass
         return capacity == self.max_link_capacity
 
+
 class Hub(BaseModel):
     hub_type: HubOption = HubOption.HUB
     name: str
     pos: tuple[int, int]
     zone: ZoneOption = ZoneOption.NORMAL
-    color: ColorOption = ColorOption.WHITE 
+    color: ColorOption = ColorOption.WHITE
     max_drones: int = Field(ge=1, default=1)
     drone_allocation: dict[int, int] = {}
     connections: list[Connection] = []
@@ -130,6 +134,7 @@ class Hub(BaseModel):
         if self.hub_type == HubOption.END_HUB:
             capacity = 0
         return capacity == self.max_drones
+
 
 class FlyInException(Exception):
     pass

@@ -4,15 +4,18 @@ from .visualization import Visualizer
 from .drone import Drone
 import sys
 
+
 class FlyIn:
-    def __init__(self, config: Configuration) -> None:
+    def __init__(self, config: Configuration,
+                 visual: bool = True) -> None:
         self._nb_drones = config.nb_drones
         self._drones = []
         self._hubs = config.hubs
-        self._start_hub = [hub for hub in self._hubs 
+        self._start_hub = [hub for hub in self._hubs
                            if hub.hub_type == HubOption.START_HUB][0]
-        self._end_hub = [hub for hub in self._hubs 
+        self._end_hub = [hub for hub in self._hubs
                          if hub.hub_type == HubOption.END_HUB][0]
+        self._visual = visual
 
     def start(self) -> None:
         all_moves = []
@@ -25,7 +28,12 @@ class FlyIn:
             print(" ".join(movements))
             all_moves = [move for move in all_moves if move[0] != turn]
             turn += 1
-        
+
+        if self._visual:
+            visual = Visualizer(config)
+            visual.start_visualization()
+
+
 if __name__ == "__main__":
     config = Configuration()
     try:
@@ -33,11 +41,9 @@ if __name__ == "__main__":
     except ConfigurationError as e:
         print(f"{ColorOption.color_to_ansi("red")}{e}", file=sys.stderr)
         sys.exit()
-    except IndexError as e:
+    except IndexError:
         print(f"{ColorOption.color_to_ansi("red")}Usage: uv run python -m "
               f"Fly-in <file>", file=sys.stderr)
         sys.exit()
     fi = FlyIn(config)
     fi.start()
-    visual = Visualizer(config=config)
-    visual.start_visualization()

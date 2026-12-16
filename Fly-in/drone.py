@@ -21,7 +21,7 @@ class Drone:
             this_hub, path = heapq.heappop(heap)
             if this_hub.visited:
                 continue
-            this_hub.visited = True;
+            this_hub.visited = True
             for connection in [con for con in this_hub.connections if
                                not con.other_hub.visited]:
                 if connection.other_hub.zone == ZoneOption.BLOCKED:
@@ -31,7 +31,7 @@ class Drone:
                     cost += 1
                 while (connection.isfull(this_hub.distance + cost) or
                        connection.other_hub.isfull(this_hub.distance + cost)):
-                       cost += 1
+                    cost += 1
                 if connection.other_hub.distance > this_hub.distance + cost:
                     connection.other_hub.distance = this_hub.distance + cost
                 if connection.other_hub.hub_type == HubOption.END_HUB:
@@ -44,13 +44,13 @@ class Drone:
                     heapq.heappush(heap, (connection.other_hub, new_path))
         if self.end_hub.distance == math.inf:
             raise FlyInException("Unable to reach the end hub")
-        posible_paths = [paths[1] for paths in posible_paths 
+        posible_paths = [paths[1] for paths in posible_paths
                          if paths[0] == self.end_hub.distance]
-        num_priority_in_paths = []
+        priority_list = []
         for path in posible_paths:
-            num_priority_in_paths.append(len([hub for hub in path 
-                                              if hub.zone == ZoneOption.PRIORITY]))
-        idx = num_priority_in_paths.index(max(num_priority_in_paths))
+            priority_list.append(len([hub for hub in path
+                                      if hub.zone == ZoneOption.PRIORITY]))
+        idx = priority_list.index(max(priority_list))
         path: list[Hub] = posible_paths[idx]
         taken_path = []
         turn = 0
@@ -62,8 +62,8 @@ class Drone:
                 except KeyError:
                     previous_hub.drone_allocation[turn] = 1
                 turn += 1
-            con: Connection = [con for con in previous_hub.connections 
-                   if con.other_hub.name == hub.name][0]
+            con: Connection = [con for con in previous_hub.connections
+                               if con.other_hub.name == hub.name][0]
             try:
                 con.drone_allocation[turn] += 1
             except KeyError:
@@ -73,7 +73,7 @@ class Drone:
             # a restricted connection. They have however not updated the
             # parsing to give connections names. Great!!
             if hub.zone == ZoneOption.RESTRICTED:
-                taken_path.append((hub.distance - 1, 
+                taken_path.append((hub.distance - 1,
                                    f"{self.name}-{hub.name}Connection"))
             taken_path.append((hub.distance,
                                f"{self.name}-" +
