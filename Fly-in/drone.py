@@ -32,6 +32,8 @@ class Drone:
                        cost += 1
                 if connection.other_hub.distance > this_hub.distance + cost:
                     connection.other_hub.distance = this_hub.distance + cost
+                if connection.other_hub.zone == ZoneOption.BLOCKED:
+                    cost = math.inf
                 if connection.other_hub.hub_type == HubOption.END_HUB:
                     new_path = path.copy()
                     new_path.append(connection.other_hub)
@@ -41,12 +43,8 @@ class Drone:
                     new_path.append(connection.other_hub)
                     heapq.heappush(heap, (connection.other_hub, new_path))
         if self.end_hub.distance == math.inf:
-            raise FlyInException("Unable to find the end hub")
-        # print([(hub.distance, hub.name) for hub in hubs])
-        # print(posible_paths[-1])
-        path = posible_paths[-1]
-        # print(posible_paths[-1])
-        # print([hub.name for hub in path])
+            raise FlyInException("Unable to reach the end hub")
+        path: list[Hub] = posible_paths[-1]
         taken_path = []
         turn = 0
         previous_hub = self.start_hub
@@ -57,16 +55,19 @@ class Drone:
                 except KeyError:
                     previous_hub.drone_allocation[turn] = 1
                 turn += 1
-            # print(previous_hub.name)
-            # print(previous_hub.connections)
-            # print(hub.name)
-            con = [con for con in previous_hub.connections 
+            con: Connection = [con for con in previous_hub.connections 
                    if con.other_hub.name == hub.name][0]
             try:
                 con.drone_allocation[turn] += 1
             except KeyError:
                 con.drone_allocation[turn] = 1
             previous_hub = hub
+            # The subject now specifies we need to print whenever a drone is on
+            # a restricted connection. They have however not updated the
+            # parsing to give connections names. Great!!
+            if hub.zone == ZoneOption.RESTRICTED:
+                taken_path.append((hub.distance - 1, 
+                                   f"{self.name}-{hub.name}Connection"))
             taken_path.append((hub.distance,
                                f"{self.name}-" +
                                f"{hub.color.text_to_colored(hub.name)}"))
