@@ -24,6 +24,8 @@ class Drone:
             this_hub.visited = True;
             for connection in [con for con in this_hub.connections if
                                not con.other_hub.visited]:
+                if connection.other_hub.zone == ZoneOption.BLOCKED:
+                    continue
                 cost = 1
                 if connection.other_hub.zone == ZoneOption.RESTRICTED:
                     cost += 1
@@ -32,19 +34,24 @@ class Drone:
                        cost += 1
                 if connection.other_hub.distance > this_hub.distance + cost:
                     connection.other_hub.distance = this_hub.distance + cost
-                if connection.other_hub.zone == ZoneOption.BLOCKED:
-                    cost = math.inf
                 if connection.other_hub.hub_type == HubOption.END_HUB:
                     new_path = path.copy()
                     new_path.append(connection.other_hub)
-                    posible_paths.append((new_path))
-                if this_hub + cost < self.end_hub.distance:
+                    posible_paths.append((this_hub.distance + cost, new_path))
+                if this_hub + cost <= self.end_hub.distance:
                     new_path = path.copy()
                     new_path.append(connection.other_hub)
                     heapq.heappush(heap, (connection.other_hub, new_path))
         if self.end_hub.distance == math.inf:
             raise FlyInException("Unable to reach the end hub")
-        path: list[Hub] = posible_paths[-1]
+        posible_paths = [paths[1] for paths in posible_paths 
+                         if paths[0] == self.end_hub.distance]
+        num_priority_in_paths = []
+        for path in posible_paths:
+            num_priority_in_paths.append(len([hub for hub in path 
+                                              if hub.zone == ZoneOption.PRIORITY]))
+        idx = num_priority_in_paths.index(max(num_priority_in_paths))
+        path: list[Hub] = posible_paths[idx]
         taken_path = []
         turn = 0
         previous_hub = self.start_hub
