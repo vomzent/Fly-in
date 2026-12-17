@@ -20,8 +20,9 @@ class FlyIn:
     def start(self) -> None:
         all_moves = []
         for i in range(1, self._nb_drones + 1):
-            self._drones.append(Drone(i, self._start_hub, self._end_hub))
-            all_moves += self._drones[i - 1].find_shortest_path(self._hubs)
+            self._drones.append(Drone(i, self._start_hub,
+                                      self._end_hub, self._hubs))
+            all_moves += self._drones[i - 1].taken_path_printable
         turn = 1
         while len(all_moves):
             movements = [move[1] for move in all_moves if move[0] == turn]
