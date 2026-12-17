@@ -31,7 +31,7 @@ class FlyIn:
             turn += 1
 
         if self._visual:
-            visual = Visualizer(config)
+            visual = Visualizer(config, self._drones)
             visual.start_visualization()
 
 

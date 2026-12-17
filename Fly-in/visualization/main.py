@@ -1,26 +1,27 @@
 from ..classes import FlyInException, Hub, Connection
 from ..parsing import Configuration
+from ..drone import Drone
 import pygame as pg
 from .objects import BaseObject, ImageObject
 from .background import Background
 
 class Visualizer:
-    def __init__(self, config: Configuration) -> None:
+    def __init__(self, config: Configuration, drones: list[Drone]) -> None:
         if not isinstance(config, Configuration):
             raise FlyInException("Visualizer should be initialized with a"
                                  "valid Configuration object")
         self._config = config
         self.resolution = (1280, 720)
+        self._drones = drones
 
     def start_visualization(self):
         pg.init()
         screen = pg.display.set_mode(self.resolution)
         pg.display.set_caption("Fly-in")
         clock = pg.time.Clock()
-        running = True
-        # nodes = []
+        # running = True
 
-        bg = Background(self._config, self.resolution).generate_background()
+        bg = Background(self._config, self.resolution)
         # vcoevert = pg.image.load("assets/vcoevert.jpg").convert()
         # background = pg.image.load("assets/background.jpg").convert()
         # print(vcoevert.get_rect())
@@ -46,7 +47,7 @@ class Visualizer:
             for event in pg.event.get():
                 if event.type == pg.QUIT:
                     return
-            screen.blit(bg, (0,0))
+            screen.blit(bg.surface, (0,0))
         #     background.draw(screen)
         #     keys = pg.key.get_pressed()
         #     if keys[pg.K_w]:
