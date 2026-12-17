@@ -11,6 +11,8 @@ class Configuration:
         self._valid_config = False
         self._nb_drones: int
         self._hubs: list[Hub]
+        self._start_hub: Hub
+        self._end_hub: Hub
 
     @property
     def nb_drones(self):
@@ -25,6 +27,20 @@ class Configuration:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
         return self._hubs
+
+    @property
+    def start_hub(self):
+        if not self._valid_config:
+            raise ConfigurationError("Configuration Object has no valid "
+                                     "configuration yet")
+        return self._start_hub
+
+    @property
+    def end_hub(self):
+        if not self._valid_config:
+            raise ConfigurationError("Configuration Object has no valid "
+                                     "configuration yet")
+        return self._end_hub
 
     @staticmethod
     def _remove_comments_from_config_file(raw_config: str) -> str:
@@ -224,8 +240,14 @@ class Configuration:
         for line in config_lines[1:]:
             obj_type = line.split()[0]
             match obj_type:
-                case "hub:" | "start_hub:" | "end_hub:":
+                case "hub:":
                     self._hubs.append(self._create_hub_from_configline(line))
+                case "start_hub:":
+                    self._start_hub = self._create_hub_from_configline(line)
+                    self._hubs.append(self._start_hub)
+                case "end_hub:":
+                    self._end_hub = self._create_hub_from_configline(line)
+                    self._hubs.append(self._end_hub)
                 case "connection:":
                     self._create_connection_from_configline(line)
                 case _:

@@ -26,7 +26,7 @@ class FlyIn:
         turn = 1
         while len(all_moves):
             movements = [move[1] for move in all_moves if move[0] == turn]
-            print(" ".join(movements))
+            print(f"Turn {turn} {" ".join(movements)}")
             all_moves = [move for move in all_moves if move[0] != turn]
             turn += 1
 

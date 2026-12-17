@@ -2,7 +2,7 @@ from ..classes import FlyInException, Hub, Connection
 from ..parsing import Configuration
 from ..drone import Drone
 import pygame as pg
-from .objects import BaseObject, ImageObject
+from .objects import BaseObject, ImageObject, DroneObject
 from .background import Background
 
 class Visualizer:
@@ -19,6 +19,7 @@ class Visualizer:
         screen = pg.display.set_mode(self.resolution)
         pg.display.set_caption("Fly-in")
         clock = pg.time.Clock()
+        dt = 0
         # running = True
 
         bg = Background(self._config, self.resolution)
@@ -43,11 +44,16 @@ class Visualizer:
         #     hub_obj = ImageObject("vcoevert.jpg", 0.1, (hub.pos[0] * 200,
         #                                                  hub.pos[1] * 200))
         #     root.add_child(hub_obj)
+        bg.hub_screenpositon
+        drone_image = ImageObject("vcoevert.jpg", 0.5 / bg.scale)
+        drone = DroneObject(self._drones[0], bg, None, [drone_image])
         while True:
             for event in pg.event.get():
                 if event.type == pg.QUIT:
                     return
             screen.blit(bg.surface, (0,0))
+            drone.process(dt)
+            drone.draw(screen)
         #     background.draw(screen)
         #     keys = pg.key.get_pressed()
         #     if keys[pg.K_w]:
@@ -61,4 +67,4 @@ class Visualizer:
         #     for node in [node for node in nodes]:
         #         node.draw(screen)
             pg.display.flip()
-            clock.tick(60)
+            dt = clock.tick(60) / 1000

@@ -1,5 +1,8 @@
 import pygame as pg
-from ..classes import FlyInException
+from ..classes import FlyInException, Hub
+from ..drone import Drone
+from .background import Background
+import math
 
 class BaseObject:
     def __init__(self, position: tuple[int, int] = (0, 0), 
@@ -27,12 +30,6 @@ class BaseObject:
         else:
             parent_pos = pg.Vector2(0, 0)
         return (parent_pos + self._relative_pos)
-    
-    # @global_position.setter
-    # def global_position(self, pos) -> None:
-    #     my_pos = self.global_position
-    #     diff = pos - my_pos
-    #     self.relative_position = self.relative_position + diff
 
     def add_child(self, child: "BaseObject") -> None:
         if child not in self.children:
@@ -41,9 +38,9 @@ class BaseObject:
         else:
             raise FlyInException("The child is already yours")
 
-    def process(self) -> None:
+    def process(self, dt: int) -> None:
         for child in self.children:
-            child.process()
+            child.process(dt)
     
     def draw(self, screen: pg.Surface) -> None:
         for child in self.children:
@@ -70,13 +67,52 @@ class ImageObject(BaseObject):
             image.set_colorkey(colorkey, pg.RLEACCEL)
         return image
 
-    # def draw(self) -> tuple[pg.Surface, pg.Rect]:
-    #     image_rect = self.image.get_rect()
-    #     image_rect.center = self.global_position
-    #     return (self.image, image_rect)
-
     def draw(self, screen: pg.Surface) -> None:
         image_rect = self.image.get_rect()
         image_rect.center = self.global_position
         screen.blit(self.image, image_rect)
         super().draw(screen)
+
+
+class DroneObject(BaseObject):
+    def __init__(self, drone: Drone, bg: Background,
+                 parent: "BaseObject | None" = None,
+                 children: list["BaseObject"] | None = None) -> None:
+        pos = bg.hub_screenpositon[drone.start_hub.name]
+        super().__init__(pos, parent, children)
+        self._drone = drone
+        self._bg = bg
+        self._turn = 0
+
+    def _get_interpolation_positions(self) -> tuple[tuple[int | float,
+                                                          int | float],
+                                                    tuple[int | float,
+                                                          int | float]]:
+        prev_turn = math.floor(self._turn)
+        next_turn = math.ceil(self._turn)
+        # path = [self._drone.start_hub] + self._drone.taken_path
+        turn_list = self._drone.taken_path_pygame
+        turn = [turn for turn in turn_list if turn[0][0] <= prev_turn and
+                turn[0][1] >= next_turn][0]
+        return (self._bg.hub_screenpositon[turn[1][0]],
+                self._bg.hub_screenpositon[turn[1][1]])
+        # print((prev_turn, next_turn))
+        # print([hub.name for hub in prev_hubs])
+        # print([hub.name for hub in next_hubs])
+        # print([hub.name for hub in path])
+        # print([hub.distance for hub in path])
+        # print(prev_hubs[-1].name, next_hubs[-1].name)
+        # print(self._drone.taken_path_printable)
+        # return (self._bg.hub_screenpositon[prev_hubs[-1].name],
+        #         self._bg.hub_screenpositon[next_hubs[-1].name])
+
+        
+
+    def process(self, dt: int) -> None:
+        super().process(dt)
+        self._turn += dt
+        print(self._turn)
+        weight = self._turn - math.floor(self._turn)
+        a, b = self._get_interpolation_positions()
+        self.relative_position.x = pg.math.lerp(a[0], b[0], weight, True)
+        self.relative_position.y = pg.math.lerp(a[1], b[1], weight, True)

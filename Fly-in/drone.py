@@ -12,6 +12,12 @@ class Drone:
         self._hubs = hubs
         self._taken_path: list[Hub] | None = None
         self._printable_path: list[tuple[int, str]] | None = None
+        self._pygame_path: list[tuple[tuple[int, int],
+                                      tuple[str, str],
+                                      bool]] = []
+        _ = self.taken_path
+        _ = self.taken_path_printable
+        _ = self.taken_path_pygame
 
     def _find_shortest_paths(self, hubs: list[Hub]) -> list[list[Hub]]:
         for hub in hubs:
@@ -110,3 +116,19 @@ class Drone:
                                    f"{hub.color.text_to_colored(hub.name)}"))
             self._printable_path = printable
         return self._printable_path
+
+    @property
+    def taken_path_pygame(self) -> list[tuple[tuple[int, int], 
+                                             tuple[str, str], bool]]:
+        if not len(self._pygame_path):
+            pygame = []
+            path = self.taken_path
+            previous_hub = self.start_hub
+            for hub in path:
+                turns = (previous_hub.distance, hub.distance)
+                names = (previous_hub.name, hub.name)
+                b = True if hub.zone == ZoneOption.RESTRICTED else False
+                pygame.append((turns, names, b))
+                previous_hub = hub
+            self._pygame_path = pygame
+        return self._pygame_path
