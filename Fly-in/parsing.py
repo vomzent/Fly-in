@@ -1,18 +1,17 @@
-from .classes import Hub, Connection, ColorOption, HubOption
-from .classes import ZoneOption, FlyInException
+from .classes import Hub, Connection, FlyInException
 from pydantic import ValidationError
 
 
 class ConfigurationError(FlyInException):
     pass
 
-# because the subject forbids functional programming design
+
 class Configuration:
     def __init__(self) -> None:
         self._valid_config = False
         self._nb_drones: int
         self._hubs: list[Hub]
-    
+
     @property
     def nb_drones(self):
         if not self._valid_config:
@@ -37,7 +36,7 @@ class Configuration:
                 after_comment = raw_config[end_comment:]
             raw_config = raw_config[:start_comment] + after_comment
         return raw_config
-    
+
     @staticmethod
     def _get_number_of_drones(line: str) -> int:
         try:
@@ -56,7 +55,7 @@ class Configuration:
         except FlyInException:
             raise ConfigurationError("Drone count must be greater than zero\n"
                                      f"Recieved: {line}")
-    
+
     @staticmethod
     def _parse_hub_metadata(metadata: list[str]
                             ) -> dict[str, str] | None:
@@ -100,7 +99,7 @@ class Configuration:
     def _create_hub_from_configline(self, line: str) -> Hub:
         parameters = line.split()
         hub_type = parameters[0].rstrip(":")
-        if (hub_type != "hub" and hub_type in [hub.hub_type.value 
+        if (hub_type != "hub" and hub_type in [hub.hub_type.value
                                                for hub in self._hubs]):
             raise ConfigurationError(f"Multiple {hub_type.rstrip("_hub")} "
                                      f"hubs\nOn line: {line}")
@@ -134,7 +133,6 @@ class Configuration:
                 msg += f"\nOn argument {err['loc']}: {err['msg']}"
             raise ConfigurationError(msg)
 
-    
     @staticmethod
     def _parse_connection_metadata(metadata: list[str]
                                    ) -> dict[str, str] | None:
@@ -212,10 +210,8 @@ class Configuration:
                 msg += f"\nOn argument {err['loc']}: {err['msg']}"
             raise ConfigurationError(msg)
 
-
     def update_configuration_from_file(self, file: str) -> None:
         self._valid_config = False
-        drones: int
         with open(file) as f:
             raw_config = f.read()
         cleaned_config = self._remove_comments_from_config_file(raw_config)
