@@ -56,7 +56,8 @@ class Drone:
         turn = 0
         previous_hub = self.start_hub
         for hub in path:
-            while turn < hub.distance:
+            is_restricted = 1 if hub.zone == ZoneOption.RESTRICTED else 0
+            while turn < hub.distance - is_restricted:
                 try:
                     previous_hub.drone_allocation[turn] += 1
                 except KeyError:
@@ -68,6 +69,12 @@ class Drone:
                 con.drone_allocation[turn] += 1
             except KeyError:
                 con.drone_allocation[turn] = 1
+            if is_restricted:
+                turn += 1
+                try:
+                    con.drone_allocation[turn] += 1
+                except KeyError:
+                    con.drone_allocation[turn] = 1
             previous_hub = hub
             # The subject now specifies we need to print whenever a drone is on
             # a restricted connection. They have however not updated the
