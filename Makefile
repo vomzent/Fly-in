@@ -8,7 +8,7 @@ install:
 run:
 	uv run $(PY) -m $(PROJECT) $(MAP)
 debug:
-	uv run $(PY) -m pdb -m $(PROJECT)
+	uv run $(PY) -m pdb -m $(PROJECT) $(MAP)
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	rm -rf .mypy_cache
