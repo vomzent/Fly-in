@@ -45,15 +45,18 @@ class Visualizer:
         #                                                  hub.pos[1] * 200))
         #     root.add_child(hub_obj)
         bg.hub_screenpositon
-        drone_image = ImageObject("vcoevert.jpg", 0.5 / bg.scale)
-        drone = DroneObject(self._drones[0], bg, None, [drone_image])
+        root = BaseObject()
+        for drone in self._drones:
+            drone_image = ImageObject("vcoevert.jpg", 0.5 / bg.scale)
+            droneobj = DroneObject(drone, bg, None, [drone_image])
+            root.add_child(droneobj)
         while True:
             for event in pg.event.get():
                 if event.type == pg.QUIT:
                     return
             screen.blit(bg.surface, (0,0))
-            drone.process(dt)
-            drone.draw(screen)
+            root.process(dt)
+            root.draw(screen)
         #     background.draw(screen)
         #     keys = pg.key.get_pressed()
         #     if keys[pg.K_w]:

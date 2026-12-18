@@ -57,6 +57,7 @@ class Background:
         if self._surface is not None:
             return self._surface
         surface = pg.Surface(self._resolution)
+        surface.fill("darkblue")
         screen_pos = self.hub_screenpositon
         for hub in self._config.hubs:
             for con in hub.connections:
