@@ -32,7 +32,7 @@ class FlyIn:
             turn += 1
 
         if self._visual:
-            visual = Visualizer(config, self._drones)
+            visual = Visualizer(config, self._drones, (1920, 1080))
             visual.start_visualization()
 
 
@@ -91,3 +91,6 @@ if __name__ == "__main__":
     except FlyInException as e:
         print(ColorOption.RED.text_to_colored(f"ERROR: {e}"), file=sys.stderr)
         sys.exit(-1)
+    except KeyboardInterrupt:
+        msg = "Now that's very rude and uncalled for >:(\nNever do that again"
+        print(ColorOption.RAINBOW.text_to_colored(msg))
