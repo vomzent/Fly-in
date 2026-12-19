@@ -1,8 +1,9 @@
-from .classes import ColorOption, HubOption
+from .classes import ColorOption, HubOption, FlyInException
 from .parsing import Configuration, ConfigurationError
 from .visualization import Visualizer
 from .drone import Drone
 import sys
+import os
 
 
 class FlyIn:
@@ -37,14 +38,56 @@ class FlyIn:
 
 if __name__ == "__main__":
     config = Configuration()
+    args = sys.argv[1:]
+    map_config = ""
+    for root, dirs, files in os.walk("maps"):
+        txt_files = [file for file in files
+                     if len(file) > 4 and file[-4:] == ".txt"]
+        if len(txt_files):
+            map_config = root + '/' + txt_files[0]
+            break
+    visual = True
     try:
-        config.update_configuration_from_file(sys.argv[1])
-    except ConfigurationError as e:
-        print(f"{ColorOption.color_to_ansi("red")}{e}", file=sys.stderr)
-        sys.exit()
-    except IndexError:
-        print(f"{ColorOption.color_to_ansi("red")}Usage: uv run python -m "
-              f"Fly-in <file>", file=sys.stderr)
-        sys.exit()
-    fi = FlyIn(config)
-    fi.start()
+        while args:
+            match args[0]:
+                case "--map" | "-m":
+                    _ = args.pop(0)
+                    map_config = args.pop(0)
+                    if "--map" in args or "-m" in args:
+                        raise ValueError("Multiple maps are unsupported")
+                case "--visual" | "-v" | "-nv" | "--non-visual":
+                    text = args.pop(0)
+                    visual = True if (text == "--visual" or
+                                      text == "-v") else False
+                    if ("--visual" in args or "-v" in args or "-nv" in args or
+                        "--non-visual" in args):
+                        raise ValueError("Visualization can only be set once")
+                case _:
+                    raise ValueError(f"Unsupported flag \'{args[0]}\'")
+    except ValueError as e:
+        print(ColorOption.text_to_colored(ColorOption.RED, f"ERROR: {e}"),
+              file=sys.stderr)
+        sys.exit(-1)
+    except IndexError as e:
+        red = ColorOption.RED
+        print(red.text_to_colored("ERROR: Last argument has no parameter"),
+              file=sys.stderr)
+        sys.exit(-1)
+    if map_config == "":
+        red = ColorOption.RED
+        print(red.text_to_colored('ERROR: Map configuation file was not set'
+                                  'or found in maps folder'), file=sys.stderr)
+        sys.exit(-1)
+    try:
+        config.update_configuration_from_file(map_config)
+    except (ConfigurationError, FileNotFoundError,
+            IsADirectoryError, PermissionError) as e:
+        print(ColorOption.text_to_colored(ColorOption.RED, f"ERROR: {e}"),
+              file=sys.stderr)
+        sys.exit(-1)
+    fi = FlyIn(config, visual)
+    try:
+        fi.start()
+    except FlyInException as e:
+        print(ColorOption.RED.text_to_colored(f"ERROR: {e}"), file=sys.stderr)
+        sys.exit(-1)
