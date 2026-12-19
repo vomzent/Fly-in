@@ -6,7 +6,7 @@ import math
 
 
 class BaseObject:
-    def __init__(self, position: tuple[int, int] = (0, 0),
+    def __init__(self, position: tuple[int | float, int | float] = (0, 0),
                  parent: "BaseObject | None" = None,
                  children: list["BaseObject"] | None = None) -> None:
         self._relative_pos = pg.Vector2(position)
@@ -39,7 +39,7 @@ class BaseObject:
         else:
             raise VisualizationException("The child is already yours")
 
-    def process(self, dt: int) -> None:
+    def process(self, dt: float) -> None:
         for child in self.children:
             child.process(dt)
 
@@ -50,7 +50,7 @@ class BaseObject:
 
 class ImageObject(BaseObject):
     def __init__(self, image: str, scale: float = 1,
-                 position: tuple[int, int] = (0, 0),
+                 position: tuple[int | float, int | float] = (0, 0),
                  parent: BaseObject | None = None,
                  children: list[BaseObject] | None = None,
                  colorkey: pg.typing.ColorLike | None = None) -> None:
@@ -66,7 +66,7 @@ class ImageObject(BaseObject):
         except (FileNotFoundError, PermissionError, IsADirectoryError):
             raise VisualizationException("Could not load image "
                                          f"from {filepath}")
-        size = image.get_size()
+        size: tuple[float, float] = image.get_size()
         size = (size[0] * scale, size[1] * scale)
         image = pg.transform.scale(image, size)
         image.convert()
@@ -89,7 +89,7 @@ class DroneObject(BaseObject):
         super().__init__(pos, parent, children)
         self._drone = drone
         self._bg = bg
-        self._turn = 0
+        self._turn: float = 0
         self.done = False
 
     def _get_interpolation_positions(self) -> tuple[tuple[int | float,
@@ -112,7 +112,7 @@ class DroneObject(BaseObject):
             return ((mid_x, mid_y), next_hub)
         return (prev_hub, (mid_x, mid_y))
 
-    def process(self, dt: int) -> None:
+    def process(self, dt: float) -> None:
         super().process(dt)
         self._turn += dt
         if self._turn >= self._drone.taken_path_pygame[-1][0][1]:

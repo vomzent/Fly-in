@@ -50,7 +50,7 @@ class ColorOption(StrEnum):
         return ret
 
     def text_to_colored(self, text: str, color: str | None = None) -> str:
-        _color = self
+        _color = self.value
         if color is not None:
             _color = color
         if _color == "rainbow":
@@ -89,8 +89,9 @@ class Connection(BaseModel):
     max_link_capacity: int = Field(ge=1, default=1)
     drone_allocation: dict[int, int] = {}
 
-    def isfull(self, turn: int) -> bool:
+    def isfull(self, turn: int | float) -> bool:
         capacity = 0
+        turn = int(turn)
         try:
             capacity = self.drone_allocation[turn]
         except KeyError:
@@ -132,8 +133,9 @@ class Hub(BaseModel):
     def __add__(self, other: int | float) -> int | float:
         return self.distance + other
 
-    def isfull(self, turn: int) -> bool:
+    def isfull(self, turn: int | float) -> bool:
         capacity = 0
+        turn = int(turn)
         try:
             capacity = self.drone_allocation[turn]
         except KeyError:

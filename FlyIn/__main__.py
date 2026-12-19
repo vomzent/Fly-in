@@ -1,16 +1,21 @@
-from .classes import ColorOption, HubOption, FlyInException
-from .parsing import Configuration, ConfigurationError
-from .visualization import Visualizer
-from .drone import Drone
-import sys
-import os
+try:
+    from .classes import ColorOption, HubOption, FlyInException
+    from .parsing import Configuration, ConfigurationError
+    from .visualization import Visualizer
+    from .drone import Drone
+    import sys
+    import os
+except ModuleNotFoundError:
+    print("Please ensure you run the project as specified by the README.md",
+          sys.stderr)
+    exit(-1)
 
 
 class FlyIn:
     def __init__(self, config: Configuration,
                  visual: bool = True) -> None:
         self._nb_drones = config.nb_drones
-        self._drones = []
+        self._drones: list[Drone] = []
         self._hubs = config.hubs
         self._start_hub = [hub for hub in self._hubs
                            if hub.hub_type == HubOption.START_HUB][0]

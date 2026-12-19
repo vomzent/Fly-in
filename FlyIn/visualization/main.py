@@ -12,12 +12,12 @@ class Visualizer:
         self.resolution = resolution
         self._drones = drones
 
-    def start_visualization(self):
+    def start_visualization(self) -> None:
         pg.init()
         screen = pg.display.set_mode(self.resolution)
         pg.display.set_caption("Fly-in")
         clock = pg.time.Clock()
-        dt = 0
+        dt: float = 0.0
         bg = Background(self._config, self.resolution)
         bg.hub_screenpositon
         root = BaseObject()

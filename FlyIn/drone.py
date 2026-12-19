@@ -10,8 +10,8 @@ class Drone:
         self.start_hub = start_hub
         self.end_hub = end_hub
         self._hubs = hubs
-        self._taken_path: list[Hub] | None = None
-        self._printable_path: list[tuple[int, str]] | None = None
+        self._taken_path: list[Hub] = []
+        self._printable_path: list[tuple[int, str]] = []
         self._pygame_path: list[tuple[tuple[int, int],
                                       tuple[str, str],
                                       bool]] = []
@@ -24,7 +24,7 @@ class Drone:
             hub.visited = False
             hub.distance = math.inf
         self.start_hub.distance = 0
-        heap = [(self.start_hub, [])]
+        heap: list[tuple[Hub, list[Hub]]] = [(self.start_hub, [])]
         posible_paths = []
         while len(heap):
             this_hub, path = heapq.heappop(heap)
@@ -56,9 +56,9 @@ class Drone:
                     heapq.heappush(heap, (connection.other_hub, new_path))
         if self.end_hub.distance == math.inf:
             raise FlyInException("Unable to reach the end hub")
-        posible_paths = [paths[1] for paths in posible_paths
-                         if paths[0] == self.end_hub.distance]
-        return posible_paths
+        ret = [paths[1] for paths in posible_paths
+               if paths[0] == self.end_hub.distance]
+        return ret
 
     @staticmethod
     def _pick_priority_path(paths: list[list[Hub]]) -> list[Hub]:
@@ -96,7 +96,7 @@ class Drone:
 
     @property
     def taken_path(self) -> list[Hub]:
-        if self._taken_path is None:
+        if not len(self._taken_path):
             shortest_paths = self._find_shortest_paths(self._hubs)
             final_path = self._pick_priority_path(shortest_paths)
             self._occupy_path(final_path)
@@ -105,14 +105,14 @@ class Drone:
 
     @property
     def taken_path_printable(self) -> list[tuple[int, str]]:
-        if self._printable_path is None:
+        if not len(self._printable_path):
             path = self.taken_path
             printable = []
             for hub in path:
                 if hub.zone == ZoneOption.RESTRICTED:
-                    printable.append((hub.distance - 1,
+                    printable.append((int(hub.distance - 1),
                                       f"{self.name}-{hub.name}Connection"))
-                printable.append((hub.distance, f"{self.name}-"
+                printable.append((int(hub.distance), f"{self.name}-"
                                   f"{hub.color.text_to_colored(hub.name)}"))
             self._printable_path = printable
         return self._printable_path
@@ -125,7 +125,7 @@ class Drone:
             path = self.taken_path
             previous_hub = self.start_hub
             for hub in path:
-                turns = (previous_hub.distance, hub.distance)
+                turns = (int(previous_hub.distance), int(hub.distance))
                 names = (previous_hub.name, hub.name)
                 b = True if hub.zone == ZoneOption.RESTRICTED else False
                 pygame.append((turns, names, b))

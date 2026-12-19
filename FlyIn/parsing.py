@@ -1,5 +1,6 @@
 from .classes import Hub, Connection, FlyInException
 from pydantic import ValidationError
+from typing import Any
 
 
 class ConfigurationError(FlyInException):
@@ -15,28 +16,28 @@ class Configuration:
         self._end_hub: Hub
 
     @property
-    def nb_drones(self):
+    def nb_drones(self) -> int:
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
         return self._nb_drones
 
     @property
-    def hubs(self):
+    def hubs(self) -> list[Hub]:
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
         return self._hubs
 
     @property
-    def start_hub(self):
+    def start_hub(self) -> Hub:
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
         return self._start_hub
 
     @property
-    def end_hub(self):
+    def end_hub(self) -> Hub:
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -81,7 +82,7 @@ class Configuration:
             raise ConfigurationError("Metadata must be enclosed in brackets")
         metadata[0] = metadata[0][1:]
         metadata[-1] = metadata[-1][:-1]
-        ret = {}
+        ret: dict[str, str] = {}
         for data in [meta for meta in metadata if len(meta)]:
             try:
                 key, value = data.split('=')
@@ -106,8 +107,8 @@ class Configuration:
             x = int(parameters[2])
             y = int(parameters[3])
         except ValueError:
-            x = parameters[2]
-            y = parameters[3]
+            raise ConfigurationError("Could not convert location to int"
+                                     f"{(parameters[2], parameters[3])}")
         if (x, y) in [hub.pos for hub in self._hubs]:
             raise ConfigurationError("There is already a hub on location"
                                      f"{(x, y)}")
@@ -129,7 +130,7 @@ class Configuration:
         except ConfigurationError as e:
             raise ConfigurationError("Hub definition is invalid on line: "
                                      f"{line}\n{e}")
-        config_dict = {
+        config_dict: dict[str, Any] = {
             "hub_type": hub_type,
             "name": parameters[1],
             "pos": (parameters[2], parameters[3])
@@ -158,7 +159,7 @@ class Configuration:
             raise ConfigurationError("Metadata must be enclosed in brackets")
         metadata[0] = metadata[0][1:]
         metadata[-1] = metadata[-1][:-1]
-        ret = {}
+        ret: dict[str, str] = {}
         for data in [meta for meta in metadata if len(meta)]:
             try:
                 key, value = data.split('=')
@@ -203,10 +204,10 @@ class Configuration:
         if hubs[0] in [con.other_hub for con in hubs[1].connections]:
             raise ConfigurationError(f"Hub {hubs[0].name} is already "
                                      f"connected to {hubs[1].name}")
-        config_dict1 = {
+        config_dict1: dict[str, Any] = {
             "other_hub": hubs[1]
         }
-        config_dict2 = {
+        config_dict2: dict[str, Any] = {
             "other_hub": hubs[0]
         }
         try:
