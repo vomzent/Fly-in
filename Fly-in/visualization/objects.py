@@ -1,7 +1,7 @@
 import pygame as pg
-from ..classes import FlyInException, Hub
 from ..drone import Drone
 from .background import Background
+from .exception import VisualizationException
 import math
 
 class BaseObject:
@@ -36,7 +36,7 @@ class BaseObject:
             child.parent = self
             self.children.append(child)
         else:
-            raise FlyInException("The child is already yours")
+            raise VisualizationException("The child is already yours")
 
     def process(self, dt: int) -> None:
         for child in self.children:
@@ -53,12 +53,17 @@ class ImageObject(BaseObject):
                  children: list[BaseObject] | None = None,
                  colorkey: pg.typing.ColorLike | None = None) -> None:
         super().__init__(position, parent, children)
-        self.image: pg.Surface = self._load_image(f"assets/{image}", scale, colorkey)
+        self.image: pg.Surface = self._load_image(f"assets/{image}", scale, 
+                                                  colorkey)
    
     @staticmethod
     def _load_image(filepath: str, scale: float,
                     colorkey: pg.typing.ColorLike | None) -> pg.Surface:
-        image = pg.image.load(filepath)
+        try:
+            image = pg.image.load(filepath)
+        except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
+            raise VisualizationException("Could not load image "
+                                         f"from {filepath}")
         size = image.get_size()
         size = (size[0] * scale, size[1] * scale)
         image = pg.transform.scale(image, size)
@@ -83,6 +88,7 @@ class DroneObject(BaseObject):
         self._drone = drone
         self._bg = bg
         self._turn = 0
+        self.done = False
 
     def _get_interpolation_positions(self) -> tuple[tuple[int | float,
                                                           int | float],
@@ -110,6 +116,7 @@ class DroneObject(BaseObject):
         self._turn += dt
         if self._turn >= self._drone.taken_path_pygame[-1][0][1]:
             self.children = []
+            self.done = True
         weight = self._turn - math.floor(self._turn)
         a, b = self._get_interpolation_positions()
         self.relative_position.x = pg.math.lerp(a[0], b[0], weight)

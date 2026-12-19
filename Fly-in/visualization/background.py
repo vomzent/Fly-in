@@ -24,14 +24,6 @@ class Background:
         self.scale = x_scale if x_scale > y_scale else y_scale
         self.radius = (250 / self.scale)
 
-    # def _draw_rainbow(self, surface: pg.Surface, position: tuple[int, int],
-    #                   radius: int | float) -> None:
-    #     rainbow = ["red", "orange", "yellow", "green",
-    #                "cyan", "blue", "violet"]
-    #     _radius = radius
-    #     for i in range(1, len(rainbow) + 1):
-    #         pg.draw.circle(surface, rainbow[i - 1], position, _radius)
-    #         _radius = radius / len(rainbow) * (len(rainbow) - 1)
     
     @property
     def hub_screenpositon(self) -> dict[str, tuple[int | float, int | float]]:
