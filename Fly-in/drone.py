@@ -31,7 +31,7 @@ class Drone:
             if this_hub.visited:
                 continue
             if this_hub.hub_type == HubOption.END_HUB:
-                break;
+                break
             this_hub.visited = True
             for connection in [con for con in this_hub.connections if
                                not con.other_hub.visited]:
@@ -61,14 +61,14 @@ class Drone:
         return posible_paths
 
     @staticmethod
-    def _pick_priority_path( paths: list[list[Hub]]) -> list[Hub]:
+    def _pick_priority_path(paths: list[list[Hub]]) -> list[Hub]:
         priority_list = []
         for path in paths:
             priority_list.append(len([hub for hub in path
                                       if hub.zone == ZoneOption.PRIORITY]))
         idx = priority_list.index(max(priority_list))
         return paths[idx]
-    
+
     def _occupy_path(self, path: list[Hub]) -> None:
         turn = 0
         previous_hub = self.start_hub
@@ -109,20 +109,17 @@ class Drone:
             path = self.taken_path
             printable = []
             for hub in path:
-            # The subject now specifies we need to print whenever a drone is
-            # on a restricted connection. They have however not updated the
-            # parsing to give connections names. Great!!
                 if hub.zone == ZoneOption.RESTRICTED:
                     printable.append((hub.distance - 1,
                                       f"{self.name}-{hub.name}Connection"))
-                printable.append((hub.distance, f"{self.name}-" +
-                                   f"{hub.color.text_to_colored(hub.name)}"))
+                printable.append((hub.distance, f"{self.name}-"
+                                  f"{hub.color.text_to_colored(hub.name)}"))
             self._printable_path = printable
         return self._printable_path
 
     @property
-    def taken_path_pygame(self) -> list[tuple[tuple[int, int], 
-                                             tuple[str, str], bool]]:
+    def taken_path_pygame(self) -> list[tuple[tuple[int, int],
+                                              tuple[str, str], bool]]:
         if not len(self._pygame_path):
             pygame = []
             path = self.taken_path

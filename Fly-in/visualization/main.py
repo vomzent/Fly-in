@@ -4,6 +4,7 @@ import pygame as pg
 from .objects import BaseObject, ImageObject, DroneObject
 from .background import Background
 
+
 class Visualizer:
     def __init__(self, config: Configuration, drones: list[Drone],
                  resolution: tuple[int, int] = (1280, 720)) -> None:
@@ -33,7 +34,7 @@ class Visualizer:
                     break
             else:
                 return None
-            screen.blit(bg.surface, (0,0))
+            screen.blit(bg.surface, (0, 0))
             root.process(dt)
             root.draw(screen)
             pg.display.flip()

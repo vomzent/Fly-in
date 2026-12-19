@@ -4,8 +4,9 @@ from .background import Background
 from .exception import VisualizationException
 import math
 
+
 class BaseObject:
-    def __init__(self, position: tuple[int, int] = (0, 0), 
+    def __init__(self, position: tuple[int, int] = (0, 0),
                  parent: "BaseObject | None" = None,
                  children: list["BaseObject"] | None = None) -> None:
         self._relative_pos = pg.Vector2(position)
@@ -41,10 +42,11 @@ class BaseObject:
     def process(self, dt: int) -> None:
         for child in self.children:
             child.process(dt)
-    
+
     def draw(self, screen: pg.Surface) -> None:
         for child in self.children:
             child.draw(screen)
+
 
 class ImageObject(BaseObject):
     def __init__(self, image: str, scale: float = 1,
@@ -53,15 +55,15 @@ class ImageObject(BaseObject):
                  children: list[BaseObject] | None = None,
                  colorkey: pg.typing.ColorLike | None = None) -> None:
         super().__init__(position, parent, children)
-        self.image: pg.Surface = self._load_image(f"assets/{image}", scale, 
+        self.image: pg.Surface = self._load_image(f"assets/{image}", scale,
                                                   colorkey)
-   
+
     @staticmethod
     def _load_image(filepath: str, scale: float,
                     colorkey: pg.typing.ColorLike | None) -> pg.Surface:
         try:
             image = pg.image.load(filepath)
-        except (FileNotFoundError, PermissionError, IsADirectoryError) as e:
+        except (FileNotFoundError, PermissionError, IsADirectoryError):
             raise VisualizationException("Could not load image "
                                          f"from {filepath}")
         size = image.get_size()
@@ -109,7 +111,6 @@ class DroneObject(BaseObject):
         if prev_turn + 1 == turn[0][1]:
             return ((mid_x, mid_y), next_hub)
         return (prev_hub, (mid_x, mid_y))
-
 
     def process(self, dt: int) -> None:
         super().process(dt)

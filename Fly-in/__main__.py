@@ -59,8 +59,8 @@ if __name__ == "__main__":
                     text = args.pop(0)
                     visual = True if (text == "--visual" or
                                       text == "-v") else False
-                    if ("--visual" in args or "-v" in args or "-nv" in args or
-                        "--non-visual" in args):
+                    if "--visual" in args or ("-v" in args or "-nv" in args
+                                              or "--non-visual" in args):
                         raise ValueError("Visualization can only be set once")
                 case _:
                     raise ValueError(f"Unsupported flag \'{args[0]}\'")
@@ -68,7 +68,7 @@ if __name__ == "__main__":
         print(ColorOption.text_to_colored(ColorOption.RED, f"ERROR: {e}"),
               file=sys.stderr)
         sys.exit(-1)
-    except IndexError as e:
+    except IndexError:
         red = ColorOption.RED
         print(red.text_to_colored("ERROR: Last argument has no parameter"),
               file=sys.stderr)

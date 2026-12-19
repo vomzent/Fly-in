@@ -1,17 +1,14 @@
 import pygame as pg
 from ..parsing import Configuration
-from ..classes import Hub
+
 
 class Background:
     def __init__(self, config: Configuration,
                  resolution: tuple[int, int]) -> None:
-        if not isinstance(config, Configuration):
-            raise FlyInException("Visualizer should be initialized with a"
-                                 "valid Configuration object")
         self._config = config
         self._resolution = resolution
         self._surface: pg.Surface | None = None
-        self._hub_screenpos: dict[str, tuple[int | float, 
+        self._hub_screenpos: dict[str, tuple[int | float,
                                              int | float]] | None = None
         x_range = [hub.pos[0] for hub in self._config.hubs]
         y_range = [hub.pos[1] for hub in self._config.hubs]
@@ -24,7 +21,6 @@ class Background:
         self.scale = x_scale if x_scale > y_scale else y_scale
         self.radius = (250 / self.scale)
 
-    
     @property
     def hub_screenpositon(self) -> dict[str, tuple[int | float, int | float]]:
         if self._hub_screenpos is not None:
@@ -56,7 +52,7 @@ class Background:
                 pg.draw.line(surface, "white", screen_pos[hub.name],
                              screen_pos[con.other_hub.name], 4)
         for hub in self._config.hubs:
-            if hub.color !="rainbow":
+            if hub.color != "rainbow":
                 pg.draw.circle(surface, hub.color,
                                screen_pos[hub.name], self.radius)
             else:
