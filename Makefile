@@ -1,4 +1,4 @@
-PROJECT=Fly-in
+PROJECT=FlyIn
 PY=python3
 MAP=maps/easy/01_linear_path.txt
 export PYGAME_HIDE_SUPPORT_PROMPT = 1
