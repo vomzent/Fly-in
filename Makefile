@@ -6,9 +6,9 @@ export PYGAME_HIDE_SUPPORT_PROMPT = 1
 install:
 	uv sync
 run:
-	uv run $(PY) -m $(PROJECT) $(MAP)
+	uv run $(PY) -m $(PROJECT) --map $(MAP)
 debug:
-	uv run $(PY) -m pdb -m $(PROJECT) $(MAP)
+	uv run $(PY) -m pdb -m $(PROJECT) --map $(MAP)
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	rm -rf .mypy_cache

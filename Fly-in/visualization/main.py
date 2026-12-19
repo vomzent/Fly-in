@@ -28,6 +28,11 @@ class Visualizer:
             for event in pg.event.get():
                 if event.type == pg.QUIT:
                     return
+            for child in root.children:
+                if isinstance(child, DroneObject) and not child.done:
+                    break
+            else:
+                return None
             screen.blit(bg.surface, (0,0))
             root.process(dt)
             root.draw(screen)
