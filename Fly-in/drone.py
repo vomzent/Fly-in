@@ -30,6 +30,8 @@ class Drone:
             this_hub, path = heapq.heappop(heap)
             if this_hub.visited:
                 continue
+            if this_hub.hub_type == HubOption.END_HUB:
+                break;
             this_hub.visited = True
             for connection in [con for con in this_hub.connections if
                                not con.other_hub.visited]:
@@ -45,10 +47,6 @@ class Drone:
                     connection.other_hub.distance = this_hub.distance + cost
                 else:
                     continue
-                # if connection.other_hub.hub_type == HubOption.END_HUB:
-                #     new_path = path.copy()
-                #     new_path.append(connection.other_hub)
-                #     posible_paths.append((this_hub.distance + cost, new_path))
                 if this_hub + cost <= self.end_hub.distance:
                     new_path = path.copy()
                     new_path.append(connection.other_hub)
