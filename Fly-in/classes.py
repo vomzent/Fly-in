@@ -95,7 +95,14 @@ class Connection(BaseModel):
             capacity = self.drone_allocation[turn]
         except KeyError:
             pass
-        return capacity == self.max_link_capacity
+        previous_capacity = 0
+        if self.other_hub.zone == ZoneOption.RESTRICTED:
+            try:
+                previous_capacity = self.drone_allocation[turn - 1]
+            except KeyError:
+                pass
+        return (capacity == self.max_link_capacity or
+                previous_capacity == self.max_link_capacity)
 
 
 class Hub(BaseModel):
