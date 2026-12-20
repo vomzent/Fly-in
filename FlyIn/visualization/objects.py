@@ -7,10 +7,9 @@ import math
 
 class BaseObject:
     def __init__(self, position: tuple[int | float, int | float] = (0, 0),
-                 parent: "BaseObject | None" = None,
                  children: list["BaseObject"] | None = None) -> None:
         self._relative_pos = pg.Vector2(position)
-        self.parent = parent
+        self.parent: "BaseObject | None" = None
         self.children: list["BaseObject"] = []
         if children is not None:
             for child in children:
@@ -51,10 +50,9 @@ class BaseObject:
 class ImageObject(BaseObject):
     def __init__(self, image: str, scale: float = 1,
                  position: tuple[int | float, int | float] = (0, 0),
-                 parent: BaseObject | None = None,
                  children: list[BaseObject] | None = None,
                  colorkey: pg.typing.ColorLike | None = None) -> None:
-        super().__init__(position, parent, children)
+        super().__init__(position, children)
         self.image: pg.Surface = self._load_image(f"assets/{image}", scale,
                                                   colorkey)
 
@@ -81,12 +79,36 @@ class ImageObject(BaseObject):
         super().draw(screen)
 
 
+class DroneShape(BaseObject):
+    def __init__(self, color: str, scale: float = 1,
+                 position: tuple[int | float, int | float] = (0, 0),
+                 children: list[BaseObject] | None = None) -> None:
+        super().__init__(position, children)
+        self.shape: pg.Surface = self._create_shape(color, scale)
+
+    def _create_shape(self, color: str, scale: float) -> pg.Surface:
+        scale *= 100
+        size = (10 * scale, 10 * scale)
+        surface = pg.Surface(size)
+        pg.draw.circle(surface, "white", (3 * scale, 3 * scale), (2 * scale))
+        pg.draw.circle(surface, "white", (3 * scale, 7 * scale), (2 * scale))
+        pg.draw.circle(surface, "white", (7 * scale, 3 * scale), (2 * scale))
+        pg.draw.circle(surface, "white", (7 * scale, 7 * scale), (2 * scale))
+        pg.draw.circle(surface, color, (5 * scale, 5 * scale), (1 * scale))
+        surface.set_colorkey("black")
+        return surface
+
+    def draw(self, screen: pg.Surface) -> None:
+        image_rect = self.shape.get_rect()
+        image_rect.center = self.global_position
+        screen.blit(self.shape, image_rect)
+
+
 class DroneObject(BaseObject):
     def __init__(self, drone: Drone, bg: Background,
-                 parent: "BaseObject | None" = None,
                  children: list["BaseObject"] | None = None) -> None:
         pos = bg.hub_screenpositon[drone.start_hub.name]
-        super().__init__(pos, parent, children)
+        super().__init__(pos, children)
         self._drone = drone
         self._bg = bg
         self._turn: float = 0

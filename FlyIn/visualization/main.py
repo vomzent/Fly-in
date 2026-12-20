@@ -1,7 +1,7 @@
 from ..parsing import Configuration
 from ..drone import Drone
 import pygame as pg
-from .objects import BaseObject, ImageObject, DroneObject
+from .objects import BaseObject, ImageObject, DroneObject, DroneShape
 from .background import Background
 
 
@@ -22,8 +22,12 @@ class Visualizer:
         bg.hub_screenpositon
         root = BaseObject()
         for drone in self._drones:
-            drone_image = ImageObject("vcoevert.jpg", 0.5 / bg.scale)
-            droneobj = DroneObject(drone, bg, None, [drone_image])
+            drone_image: ImageObject | DroneShape
+            try:
+                drone_image = ImageObject("vcoevert.jpg", 0.5 / bg.scale)
+            except Exception:
+                drone_image = DroneShape("red", 0.5 / bg.scale)
+            droneobj = DroneObject(drone, bg, [drone_image])
             root.add_child(droneobj)
         while True:
             for event in pg.event.get():
