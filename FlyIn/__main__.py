@@ -23,7 +23,7 @@ class FlyIn:
                  visual: bool = True) -> None:
         """Initializes the FlyIn class
 
-        Attributes:
+        Args:
             config: A Configuration object with a valid configuation
             visual: A boolean indicating if the visualization should run
         Raises:
