@@ -62,6 +62,7 @@ https://www.geeksforgeeks.org/python/python-find-index-of-maximum-item-in-list/
 https://pyga.me/docs/ref/math.html
 https://www.geeksforgeeks.org/python/how-to-round-numbers-in-python/
 https://docs.python.org/3/library/os.html#os.walk
+https://google.github.io/styleguide/pyguide.html
 
 #### AI was not used in the making of this project.
 All the code and documentation (README and docstrings) was lovingly handcrafted by me :)<br>
