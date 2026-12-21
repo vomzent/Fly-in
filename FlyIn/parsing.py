@@ -4,19 +4,41 @@ from typing import Any
 
 
 class ConfigurationError(FlyInException):
+    """Exception class that can be caught for all errors related to parsing"""
     pass
 
 
 class Configuration:
-    def __init__(self) -> None:
+    """The class that parses the configuration file and contains the config
+
+    Attributes:
+        nb_drones: The amount of drones in the simulation
+        hubs: A list of Hubs as configured by the configuration file
+        start_hub: The Hub from which drones will start
+        end_hub: The Hub to which drones will navigate"""
+    def __init__(self, file: str) -> None:
+        """Initializes the configuration class
+
+        Args:
+            file: The file that will be parsed as configuration file
+        Raises:
+            ConfigurationError: If the configuration file is invalid"""
         self._valid_config = False
         self._nb_drones: int
         self._hubs: list[Hub]
         self._start_hub: Hub
         self._end_hub: Hub
 
+        self.update_configuration_from_file(file)
+
     @property
     def nb_drones(self) -> int:
+        """Returns the number of drones as a property
+
+        Returns:
+            int: The number of drones
+        Raises:
+            ConfigurationError: If the configuration is invalid"""
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -24,6 +46,12 @@ class Configuration:
 
     @property
     def hubs(self) -> list[Hub]:
+        """Returns the Hubs as a list
+
+        Returns:
+            list[Hub]: A list of hubs needed for the simulation
+        Raises:
+            ConfigurationError: If the configuration is invalid"""
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -31,6 +59,12 @@ class Configuration:
 
     @property
     def start_hub(self) -> Hub:
+        """Returns the start Hub
+
+        Returns:
+            Hub: The start hub
+        Raises:
+            ConfigurationError: If the configuration is invalid"""
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -38,6 +72,12 @@ class Configuration:
 
     @property
     def end_hub(self) -> Hub:
+        """Returns the end hub
+
+        Returns:
+            Hub: The end hub
+        Raises:
+            ConfigurationError: If the configuration is invalid"""
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -45,6 +85,12 @@ class Configuration:
 
     @staticmethod
     def _remove_comments_from_config_file(raw_config: str) -> str:
+        """Removes comments from a configuration file
+
+        Args:
+            raw_config: The configuration file with comments
+        Returns:
+            str: The configuration file with comments removed"""
         while raw_config.find("#") != -1:
             start_comment = raw_config.find("#")
             end_comment = raw_config.find("\n", start_comment)
@@ -56,6 +102,14 @@ class Configuration:
 
     @staticmethod
     def _get_number_of_drones(line: str) -> int:
+        """Parses the number of drones from a clean config line
+
+        Args:
+            line: The line to be parsed
+        Returns:
+            int: The number of drones
+        Raises:
+            ConfigurationError: if the line is invalid"""
         try:
             dict = {}
             key, value = line.split()
@@ -76,6 +130,14 @@ class Configuration:
     @staticmethod
     def _parse_hub_metadata(metadata: list[str]
                             ) -> dict[str, str] | None:
+        """Parses the metadata from a hub definition
+
+        Args:
+            metadata: a list of strings split by _create_hub_from_configline
+        Returns:
+            dict[str, str] | None: The metadata in key, value pairs if any
+        Raises:
+            ConfigurationError: If invalid metadata is detected"""
         if not len(metadata):
             return None
         if metadata[0][0] != '[' or metadata[-1][-1] != ']':
@@ -98,6 +160,12 @@ class Configuration:
         return ret
 
     def _hub_definition_prevalidation(self, parameters: list[str]) -> None:
+        """Prevalidates the hub definition before sending it to pydantic
+
+        Args:
+            parameters: A list of strings split by _create_hub_from_configline
+        Raises:
+            ConfigurationError: If invalid values are found"""
         if parameters[1].find('-') != -1:
             raise ConfigurationError("Hub name cannot contain dash")
         if parameters[1] in [hub.name for hub in self._hubs]:
@@ -114,6 +182,14 @@ class Configuration:
                                      f"{(x, y)}")
 
     def _create_hub_from_configline(self, line: str) -> Hub:
+        """Creates a Hub from a configuration line
+
+        Args:
+            line: The line to be parsed
+        Returns:
+            Hub: The created Hub object from the configuration line
+        Raises:
+            ConfigurationError: If the configuration line is invalid"""
         parameters = line.split()
         hub_type = parameters[0].rstrip(":")
         if (hub_type != "hub" and hub_type in [hub.hub_type.value
@@ -153,6 +229,14 @@ class Configuration:
     @staticmethod
     def _parse_connection_metadata(metadata: list[str]
                                    ) -> dict[str, str] | None:
+        """Parses the metadata from a connection definition
+
+        Args:
+            metadata: A list as split by _create_connection_from_configline
+        Returns:
+            dict[str, str] | None: The metadata in key, value pairs if any
+        Raises:
+            ConfigurationError: If metadata is invalid"""
         if not len(metadata):
             return None
         if metadata[0][0] != '[' or metadata[-1][-1] != ']':
@@ -175,6 +259,12 @@ class Configuration:
         return ret
 
     def _create_connection_from_configline(self, line: str) -> None:
+        """Creates a connection and adds it to the Hub Objects
+
+        Args:
+            line: The configuration line to parse as connection definition
+        Raises:
+            ConfigurationError: If the configuration line is invalid"""
         parameters = line.split()
         if len(parameters) < 2:
             raise ConfigurationError("Connection definition is invalid\n"
@@ -228,6 +318,12 @@ class Configuration:
             raise ConfigurationError(msg)
 
     def update_configuration_from_file(self, file: str) -> None:
+        """Updates the configuration inside the Configuration Object
+
+        Args:
+            file: The file to use as confiuration file
+        Raises:
+            ConfigurationError: If the configuration file is invalid"""
         self._valid_config = False
         with open(file) as f:
             raw_config = f.read()

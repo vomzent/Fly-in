@@ -39,7 +39,6 @@ class ColorOption(StrEnum):
     RAINBOW = "rainbow"
     LIME = "lime"
     MAGENTA = "magenta"
-    RAINBOW = "rainbow"
 
     def _make_rainbow(self, text: str) -> str:
         """Turns text into rainbow text
@@ -172,7 +171,7 @@ class Hub(BaseModel):
 
     def __lt__(self, other: "Hub | int | float") -> bool:
         """Allows for comparing the distance with \'<\' (needed for heapq)
-        
+
         Args:
             other: Another Hub or the distance as int or float
         Returns:

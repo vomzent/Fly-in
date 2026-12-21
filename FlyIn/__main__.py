@@ -1,7 +1,7 @@
 try:
     from .classes import ColorOption, HubOption, FlyInException
     from .parsing import Configuration, ConfigurationError
-    from .visualization import Visualizer, VisualizationException
+    from .visualization import Visualizer
     from .drone import Drone
     import sys
     import os
@@ -63,7 +63,6 @@ class FlyIn:
     @staticmethod
     def main() -> None:
         """A provided main that can be used as it's own program"""
-        config = Configuration()
         args = sys.argv[1:]
         map_config = ""
         for root, dirs, files in os.walk("maps"):
@@ -106,7 +105,7 @@ class FlyIn:
             print(red.text_to_colored(msg), file=sys.stderr)
             sys.exit(-1)
         try:
-            config.update_configuration_from_file(map_config)
+            config = Configuration(map_config)
         except (ConfigurationError, FileNotFoundError,
                 IsADirectoryError, PermissionError) as e:
             print(ColorOption.text_to_colored(ColorOption.RED, f"ERROR: {e}"),
