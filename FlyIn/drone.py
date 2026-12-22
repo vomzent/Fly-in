@@ -60,8 +60,6 @@ class Drone:
         posible_paths = []
         while len(heap):
             this_hub, path = heapq.heappop(heap)
-            if this_hub.visited:
-                continue
             if this_hub.name == self.end_hub.name:
                 break
             this_hub.visited = True
@@ -75,19 +73,22 @@ class Drone:
                 while (connection.isfull(this_hub.distance + cost) or
                        connection.other_hub.isfull(this_hub.distance + cost)):
                     cost += 1
-                if connection.other_hub.distance > this_hub.distance + cost:
+                if connection.other_hub.distance >= this_hub.distance + cost:
                     connection.other_hub.distance = this_hub.distance + cost
                 else:
+                    print("FAACK")
                     continue
                 if this_hub + cost <= self.end_hub.distance:
                     new_path = path.copy()
                     new_path.append(connection.other_hub)
                     if connection.other_hub.name == self.end_hub.name:
+                        print("HERE")
                         posible_paths.append((this_hub.distance + cost,
                                               new_path))
                     heapq.heappush(heap, (connection.other_hub, new_path))
         if self.end_hub.distance == math.inf:
             raise FlyInException("Unable to reach the end hub")
+        print(posible_paths)
         ret = [paths[1] for paths in posible_paths
                if paths[0] == self.end_hub.distance]
         return ret
@@ -147,6 +148,7 @@ class Drone:
         """
         if not len(self._taken_path):
             shortest_paths = self._find_shortest_paths()
+            print(shortest_paths)
             final_path = self._pick_priority_path(shortest_paths)
             self._occupy_path(final_path)
             self._taken_path = final_path
