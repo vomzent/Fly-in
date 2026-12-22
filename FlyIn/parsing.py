@@ -15,14 +15,16 @@ class Configuration:
         nb_drones: The amount of drones in the simulation
         hubs: A list of Hubs as configured by the configuration file
         start_hub: The Hub from which drones will start
-        end_hub: The Hub to which drones will navigate"""
+        end_hub: The Hub to which drones will navigate
+    """
     def __init__(self, file: str) -> None:
         """Initializes the configuration class
 
         Args:
             file: The file that will be parsed as configuration file
         Raises:
-            ConfigurationError: If the configuration file is invalid"""
+            ConfigurationError: If the configuration file is invalid
+        """
         self._valid_config = False
         self._nb_drones: int
         self._hubs: list[Hub]
@@ -38,7 +40,8 @@ class Configuration:
         Returns:
             int: The number of drones
         Raises:
-            ConfigurationError: If the configuration is invalid"""
+            ConfigurationError: If the configuration is invalid
+        """
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -51,7 +54,8 @@ class Configuration:
         Returns:
             list[Hub]: A list of hubs needed for the simulation
         Raises:
-            ConfigurationError: If the configuration is invalid"""
+            ConfigurationError: If the configuration is invalid
+        """
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -64,7 +68,8 @@ class Configuration:
         Returns:
             Hub: The start hub
         Raises:
-            ConfigurationError: If the configuration is invalid"""
+            ConfigurationError: If the configuration is invalid
+        """
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -77,7 +82,8 @@ class Configuration:
         Returns:
             Hub: The end hub
         Raises:
-            ConfigurationError: If the configuration is invalid"""
+            ConfigurationError: If the configuration is invalid
+        """
         if not self._valid_config:
             raise ConfigurationError("Configuration Object has no valid "
                                      "configuration yet")
@@ -90,7 +96,8 @@ class Configuration:
         Args:
             raw_config: The configuration file with comments
         Returns:
-            str: The configuration file with comments removed"""
+            str: The configuration file with comments removed
+        """
         while raw_config.find("#") != -1:
             start_comment = raw_config.find("#")
             end_comment = raw_config.find("\n", start_comment)
@@ -109,7 +116,8 @@ class Configuration:
         Returns:
             int: The number of drones
         Raises:
-            ConfigurationError: if the line is invalid"""
+            ConfigurationError: if the line is invalid
+        """
         try:
             dict = {}
             key, value = line.split()
@@ -137,7 +145,8 @@ class Configuration:
         Returns:
             dict[str, str] | None: The metadata in key, value pairs if any
         Raises:
-            ConfigurationError: If invalid metadata is detected"""
+            ConfigurationError: If invalid metadata is detected
+        """
         if not len(metadata):
             return None
         if metadata[0][0] != '[' or metadata[-1][-1] != ']':
@@ -165,7 +174,8 @@ class Configuration:
         Args:
             parameters: A list of strings split by _create_hub_from_configline
         Raises:
-            ConfigurationError: If invalid values are found"""
+            ConfigurationError: If invalid values are found
+        """
         if parameters[1].find('-') != -1:
             raise ConfigurationError("Hub name cannot contain dash")
         if parameters[1] in [hub.name for hub in self._hubs]:
@@ -189,7 +199,8 @@ class Configuration:
         Returns:
             Hub: The created Hub object from the configuration line
         Raises:
-            ConfigurationError: If the configuration line is invalid"""
+            ConfigurationError: If the configuration line is invalid
+        """
         parameters = line.split()
         hub_type = parameters[0].rstrip(":")
         if (hub_type != "hub" and hub_type in [hub.hub_type.value
@@ -236,7 +247,8 @@ class Configuration:
         Returns:
             dict[str, str] | None: The metadata in key, value pairs if any
         Raises:
-            ConfigurationError: If metadata is invalid"""
+            ConfigurationError: If metadata is invalid
+        """
         if not len(metadata):
             return None
         if metadata[0][0] != '[' or metadata[-1][-1] != ']':
@@ -264,7 +276,8 @@ class Configuration:
         Args:
             line: The configuration line to parse as connection definition
         Raises:
-            ConfigurationError: If the configuration line is invalid"""
+            ConfigurationError: If the configuration line is invalid
+        """
         parameters = line.split()
         if len(parameters) < 2:
             raise ConfigurationError("Connection definition is invalid\n"
@@ -323,7 +336,8 @@ class Configuration:
         Args:
             file: The file to use as confiuration file
         Raises:
-            ConfigurationError: If the configuration file is invalid"""
+            ConfigurationError: If the configuration file is invalid
+        """
         self._valid_config = False
         with open(file) as f:
             raw_config = f.read()

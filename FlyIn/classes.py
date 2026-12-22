@@ -46,7 +46,8 @@ class ColorOption(StrEnum):
         Args:
             text: A string to be turned into rainbow colored text
         Returns:
-            str: The text in rainbow color"""
+            str: The text in rainbow color
+        """
         ret = ""
         i = 0
         rainbow_list = ["\033[38;2;255;0;0m", "\033[38;2;255;127;0m",
@@ -67,7 +68,8 @@ class ColorOption(StrEnum):
         Returns:
             str: The text in color
         Raises:
-            KeyError: When the color is unsupported"""
+            KeyError: When the color is unsupported
+        """
         _color = self.value
         if color is not None:
             _color = color
@@ -84,7 +86,8 @@ class ColorOption(StrEnum):
         Returns:
             str: The ansi code for the color
         Raises:
-            KeyError: When the color is unsupported"""
+            KeyError: When the color is unsupported
+        """
         ansi_dict = {
             "darkred": "\033[38;2;50;0;0m",
             "maroon": "\033[38;2;85;0;0m",
@@ -116,7 +119,8 @@ class Connection(BaseModel):
     Attributes:
         other_hub: A reference to the other hub
         max_link_capacity: The maximum capacity of the connection
-        drone_allocation: A dictionary containing drone allocation per turn"""
+        drone_allocation: A dictionary containing drone allocation per turn
+    """
     other_hub: "Hub"
     max_link_capacity: int = Field(ge=1, default=1)
     drone_allocation: dict[int, int] = {}
@@ -127,7 +131,8 @@ class Connection(BaseModel):
         Args:
             turn: The turn at which to check capacity
         Returns:
-            bool: True if connection is full else False"""
+            bool: True if connection is full else False
+        """
         capacity = 0
         turn = int(turn)
         try:
@@ -157,7 +162,8 @@ class Hub(BaseModel):
         drone_allocation: A dictionary containg drone allocation per turn
         connections: A list of all connections from this hub to other hubs
         distance: The distance as a float from the start hub to this hub
-        visited: A boolean indicating if the hub has already been checked"""
+        visited: A boolean indicating if the hub has already been checked
+    """
     hub_type: HubOption = HubOption.HUB
     name: str
     pos: tuple[int, int]
@@ -175,7 +181,8 @@ class Hub(BaseModel):
         Args:
             other: Another Hub or the distance as int or float
         Returns:
-            bool: True if less than other else False"""
+            bool: True if less than other else False
+        """
         if isinstance(other, Hub):
             return self.distance < other.distance
         else:
@@ -187,7 +194,8 @@ class Hub(BaseModel):
         Args:
             other: Another Hub or the distance as int or float
         Returns:
-            bool: True if less than other else False"""
+            bool: True if less than other else False
+        """
         if isinstance(other, Hub):
             return self.distance > other.distance
         else:
@@ -197,7 +205,8 @@ class Hub(BaseModel):
         """Returns the distance + the float or int after the + operator
 
         Args:
-            other: An int or float to add to the distance"""
+            other: An int or float to add to the distance
+        """
         return self.distance + other
 
     def isfull(self, turn: int | float) -> bool:
@@ -206,7 +215,8 @@ class Hub(BaseModel):
         Args:
             turn: The turn for which to check capacity
         Returns:
-            bool: True if Hub is full else False"""
+            bool: True if Hub is full else False
+        """
         capacity = 0
         turn = int(turn)
         try:

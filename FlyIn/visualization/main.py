@@ -14,7 +14,8 @@ class Visualizer:
     For correct Visualization use the same Configuration class and drones as
     the ones you simulated. Other useage is unsupported.
     Attributes:
-        resolution: the Visualization's onscreen resolution"""
+        resolution: the Visualization's onscreen resolution
+    """
     def __init__(self, config: Configuration, drones: list[Drone],
                  resolution: tuple[int, int] = (1280, 720)) -> None:
         """Initializes the Visualizer object
@@ -33,7 +34,8 @@ class Visualizer:
         The visualization runs until all drones are finished
 
         Raises:
-            VisualizationException: If an error occurs during visualization"""
+            VisualizationException: If an error occurs during visualization
+        """
         try:
             pg.init()
             screen = pg.display.set_mode(self.resolution)

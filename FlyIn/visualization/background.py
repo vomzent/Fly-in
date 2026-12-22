@@ -10,7 +10,8 @@ class Background:
 
     Attributes:
         hub_screenpositon: A dictionary containing the onscreen Hub positions
-        surface: A pygame surface that can be rendered on the screen"""
+        surface: A pygame surface that can be rendered on the screen
+    """
     def __init__(self, config: Configuration,
                  resolution: tuple[int, int]) -> None:
         """Initializes the background
@@ -39,7 +40,8 @@ class Background:
         """Returns a dictionary with the onscreen positions of all Hubs
 
         Returns:
-            dict[str, tuple[int | float, int | float]]: The screenpositions"""
+            dict[str, tuple[int | float, int | float]]: The screenpositions
+        """
         if self._hub_screenpos is not None:
             return self._hub_screenpos
         bordered_window = (self._resolution[0] - 100 - self.radius * 2,
@@ -62,7 +64,8 @@ class Background:
         """Returns a surface with all the Hubs for the visualization
 
         Returns:
-            pygame.Surface: A surface containing the background visuals"""
+            pygame.Surface: A surface containing the background visuals
+        """
         if self._surface is not None:
             return self._surface
         surface = pg.Surface(self._resolution)

@@ -18,7 +18,8 @@ class FlyIn:
     Then it instantiates the amount of drones and makes them all pick a path.
     Once all drones have picked a path the result is printed to the terminal,
     as specified by the subject. And optionally a pygame visualization is
-    started (on by default)."""
+    started (on by default).
+    """
     def __init__(self, config: Configuration,
                  visual: bool = True) -> None:
         """Initializes the FlyIn class
@@ -27,7 +28,8 @@ class FlyIn:
             config: A Configuration object with a valid configuation
             visual: A boolean indicating if the visualization should run
         Raises:
-            ConfigurationError: An invalid configuation object was given"""
+            ConfigurationError: An invalid configuation object was given
+        """
         self._nb_drones = config.nb_drones
         self._drones: list[Drone] = []
         self._hubs = config.hubs
@@ -43,7 +45,8 @@ class FlyIn:
 
         Raises:
             FlyInException: Raises when a drone cant reach the end hub
-            VisualizationException: When the visualizer fails"""
+            VisualizationException: When the visualizer fails
+        """
         all_moves = []
         for i in range(1, self._nb_drones + 1):
             self._drones.append(Drone(i, self._start_hub,

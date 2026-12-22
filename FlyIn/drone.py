@@ -16,7 +16,8 @@ class Drone:
         end_hub: The Hub to which the drone will navigate
         taken_path: A list of hubs which the drone has taken as path
         taken_path_printable: A list in format (Turn: int, Drone-Hub: str)
-        taken_path_pygame: A list with the path made for the visualizer"""
+        taken_path_pygame: A list with the path made for the visualizer
+    """
     def __init__(self, identity: int, start_hub: Hub,
                  end_hub: Hub, hubs: list[Hub]) -> None:
         """Initializes the drone and runs the pathfinding
@@ -27,7 +28,8 @@ class Drone:
             end_hub: The Hub to which the drone will navigate
             hubs: A list containing every Hub
         Raises:
-            FlyInException: When a path cannot be found between hubs"""
+            FlyInException: When a path cannot be found between hubs
+        """
         self.name = f"D{identity}"
         self.start_hub = start_hub
         self.end_hub = end_hub
@@ -47,7 +49,8 @@ class Drone:
         Returns:
             List[List[Hub]]: A list of shortest paths between hubs
         Raises:
-            FlyInException: If a path to the end_hub couldn't be found"""
+            FlyInException: If a path to the end_hub couldn't be found
+        """
         hubs = self._hubs
         for hub in hubs:
             hub.visited = False
@@ -96,7 +99,8 @@ class Drone:
         Args:
             paths: A list containing the paths to choose from
         Returns:
-            list[Hub]: The path with the most priority Hubs"""
+            list[Hub]: The path with the most priority Hubs
+        """
         priority_list = []
         for path in paths:
             priority_list.append(len([hub for hub in path
@@ -108,7 +112,8 @@ class Drone:
         """Occupies the path by telling the zones and connections where it is
 
         Args:
-            path: A list of hubs representing the taken path"""
+            path: A list of hubs representing the taken path
+        """
         turn = 0
         previous_hub = self.start_hub
         for hub in path:
@@ -138,7 +143,8 @@ class Drone:
         """Returns as a property the taken path
 
         Returns:
-            list[Hub]: The path taken by the drone represented by Hubs"""
+            list[Hub]: The path taken by the drone represented by Hubs
+        """
         if not len(self._taken_path):
             shortest_paths = self._find_shortest_paths()
             final_path = self._pick_priority_path(shortest_paths)
@@ -151,7 +157,8 @@ class Drone:
         """Returns as a property the taken path in a printfriendly format
 
         Returns:
-            list[tuple[int, str]]: A list in format (turn, Drone-Hub)"""
+            list[tuple[int, str]]: A list in format (turn, Drone-Hub)
+        """
         if not len(self._printable_path):
             path = self.taken_path
             printable = []
@@ -177,7 +184,8 @@ class Drone:
             index 2: A boolean on if the hub is RESTRICTED
 
         Returns:
-            list[tuple[tuple[int, int], tuple[str, str], bool]]: The list"""
+            list[tuple[tuple[int, int], tuple[str, str], bool]]: The list
+        """
         if not len(self._pygame_path):
             pygame = []
             path = self.taken_path
