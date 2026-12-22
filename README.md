@@ -111,15 +111,16 @@ Instatiate the correct number of drones and run the simulation.<br>
 Output to the terminal for the example map would look like this:
 ```shell
 pygame-ce 2.5.8 (SDL 2.32.10, Python 3.13.1)
-D1-[38;2;255;255;255munrestricted1[0m D3-restricted2Connection
-D1-restricted3Connection D2-[38;2;255;255;255munrestricted1[0m D3-[38;2;255;127;0mrestricted2[0m
-D1-[38;2;255;127;0mrestricted3[0m D2-restricted3Connection D3-restricted3Connection D4-[38;2;255;255;255munrestricted1[0m D5-restricted2Connection
-D1-[38;2;255;0;0mend[0m D2-[38;2;255;127;0mrestricted3[0m D3-[38;2;255;127;0mrestricted3[0m D5-[38;2;255;127;0mrestricted2[0m
-D2-[38;2;255;0;0mend[0m D4-restricted3Connection D5-restricted3Connection D6-[38;2;255;255;255munrestricted1[0m D7-restricted2Connection
-D3-[38;2;255;0;0mend[0m D4-[38;2;255;127;0mrestricted3[0m D5-[38;2;255;127;0mrestricted3[0m D7-[38;2;255;127;0mrestricted2[0m
-D4-[38;2;255;0;0mend[0m D6-restricted3Connection D7-restricted3Connection D8-[38;2;255;255;255munrestricted1[0m
-D5-[38;2;255;0;0mend[0m D6-[38;2;255;127;0mrestricted3[0m D7-[38;2;255;127;0mrestricted3[0m
-D6-[38;2;255;0;0mend[0m D8-restricted3Connection
-D7-[38;2;255;0;0mend[0m D8-[38;2;255;127;0mrestricted3[0m
-D8-[38;2;255;0;0mend[0m
+D1-unrestricted1 D3-restricted2Connection
+D1-restricted3Connection D2-unrestricted1 D3-restricted2
+D1-restricted3 D2-restricted3Connection D3-restricted3Connection D4-unrestricted1 D5-restricted2Connection
+D1-end D2-restricted3 D3-restricted3 D5-restricted2
+D2-end D4-restricted3Connection D5-restricted3Connection D6-unrestricted1 D7-restricted2Connection
+D3-end D4-restricted3 D5-restricted3 D7-restricted2
+D4-end D6-restricted3Connection D7-restricted3Connection D8-unrestricted1
+D5-end D6-restricted3 D7-restricted3
+D6-end D8-restricted3Connection
+D7-end D8-restricted3
+D8-end
 ```
+The first line can be supressed for greater parsability by setting the `PYGAME_HIDE_SUPPORT_PROMPT` environment variable to 1<br>
