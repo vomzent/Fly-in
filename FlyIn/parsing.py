@@ -348,6 +348,8 @@ class Configuration:
             raise ConfigurationError("Configuration file is empty")
         self._nb_drones = self._get_number_of_drones(config_lines[0])
         self._hubs = []
+        start_hub: Hub | None = None
+        end_hub: Hub | None = None
         for line in config_lines[1:]:
             obj_type = line.split()[0]
             match obj_type:
@@ -356,12 +358,18 @@ class Configuration:
                 case "start_hub:":
                     self._start_hub = self._create_hub_from_configline(line)
                     self._hubs.append(self._start_hub)
+                    start_hub = self._start_hub
                 case "end_hub:":
                     self._end_hub = self._create_hub_from_configline(line)
                     self._hubs.append(self._end_hub)
+                    end_hub = self._end_hub
                 case "connection:":
                     self._create_connection_from_configline(line)
                 case _:
                     raise ConfigurationError(f"Unknown parameter {obj_type}"
                                              f"\nOn line: {line}")
+        if not start_hub:
+            raise ConfigurationError("No start hub has been defined")
+        if not end_hub:
+            raise ConfigurationError("No end hub has been defined")
         self._valid_config = True
