@@ -102,7 +102,6 @@ connection: hub-restricted2
 connection: unrestricted1-restricted3
 connection: restricted2-restricted3
 connection: restricted3-end
-onnection: restricted3-end
 ```
 This map can be run using `uv run python -m FlyIn --map example.txt`<br>
 The program will first parse this configuration and create a Configuration object with these parameters<br>
