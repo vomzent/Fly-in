@@ -242,7 +242,7 @@ class DroneObject(BaseObject):
                                                     tuple[int | float,
                                                           int | float]]:
         """Gets the screen positions the drone must lerp between for the turn
-        
+
         Returns:
             tuple[tuple[float, float], tuple[float, float]]: The positions
         """
