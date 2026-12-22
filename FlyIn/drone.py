@@ -76,19 +76,16 @@ class Drone:
                 if connection.other_hub.distance >= this_hub.distance + cost:
                     connection.other_hub.distance = this_hub.distance + cost
                 else:
-                    print("FAACK")
                     continue
                 if this_hub + cost <= self.end_hub.distance:
                     new_path = path.copy()
                     new_path.append(connection.other_hub)
                     if connection.other_hub.name == self.end_hub.name:
-                        print("HERE")
                         posible_paths.append((this_hub.distance + cost,
                                               new_path))
                     heapq.heappush(heap, (connection.other_hub, new_path))
         if self.end_hub.distance == math.inf:
             raise FlyInException("Unable to reach the end hub")
-        print(posible_paths)
         ret = [paths[1] for paths in posible_paths
                if paths[0] == self.end_hub.distance]
         return ret

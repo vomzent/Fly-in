@@ -140,11 +140,6 @@ class Connection(BaseModel):
         except KeyError:
             pass
         previous_capacity = 0
-        if self.other_hub.zone == ZoneOption.RESTRICTED:
-            try:
-                previous_capacity = self.drone_allocation[turn - 1]
-            except KeyError:
-                pass
         return (capacity == self.max_link_capacity or
                 previous_capacity == self.max_link_capacity)
 
@@ -200,6 +195,14 @@ class Hub(BaseModel):
             return self.distance > other.distance
         else:
             return self.distance > other
+
+    def __repr__(self) -> str:
+        """Returns the name of the Hub
+
+        Returns:
+            str: The name of the hub
+        """
+        return (self.name)
 
     def __add__(self, other: int | float) -> int | float:
         """Returns the distance + the float or int after the + operator
