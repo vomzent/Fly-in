@@ -128,12 +128,6 @@ class Drone:
                 con.drone_allocation[turn] += 1
             except KeyError:
                 con.drone_allocation[turn] = 1
-            # if is_restricted:
-            #     turn += 1
-            #     try:
-            #         con.drone_allocation[turn] += 1
-            #     except KeyError:
-            #         con.drone_allocation[turn] = 1
             previous_hub = hub
 
     @property
@@ -145,7 +139,6 @@ class Drone:
         """
         if not len(self._taken_path):
             shortest_paths = self._find_shortest_paths()
-            print(shortest_paths)
             final_path = self._pick_priority_path(shortest_paths)
             self._occupy_path(final_path)
             self._taken_path = final_path
