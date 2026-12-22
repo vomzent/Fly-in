@@ -130,12 +130,12 @@ class Drone:
                 con.drone_allocation[turn] += 1
             except KeyError:
                 con.drone_allocation[turn] = 1
-            if is_restricted:
-                turn += 1
-                try:
-                    con.drone_allocation[turn] += 1
-                except KeyError:
-                    con.drone_allocation[turn] = 1
+            # if is_restricted:
+            #     turn += 1
+            #     try:
+            #         con.drone_allocation[turn] += 1
+            #     except KeyError:
+            #         con.drone_allocation[turn] = 1
             previous_hub = hub
 
     @property
